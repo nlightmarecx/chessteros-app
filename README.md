@@ -2,12 +2,15 @@
 
 A wooden, landscape-only chess web app. Blue (bottom) plays green (top).
 
+**Play it live: https://nlightmarecx.github.io/chessteros-app/**
+
 ## Run it
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # production build into dist/
+npm run deploy     # build and publish to GitHub Pages (gh-pages branch)
 ```
 
 ## Scripts
@@ -20,7 +23,7 @@ npm run build      # production build into dist/
 ## What works
 
 - **Puzzles** (the app opens here): random puzzles from the public [Lichess API](https://lichess.org/api#tag/Puzzles) (`/api/puzzle/next`, no account needed). The opponent's last move is played first, then you solve. Opponent replies play automatically, and any mating move is accepted. There's a hint (highlights the piece to move), Show solution (flag) and Next Puzzle. If Lichess can't be reached, it falls back to built-in puzzles.
-- **Puzzle rating**: your Elo, starting at 1500, goes up or down against each puzzle's Lichess rating. It's saved in the browser. A wrong first try or using Show solution counts as a loss.
+- **Puzzle rating**: your Elo, starting at 600, goes up or down against each puzzle's Lichess rating. It's saved in the browser. A wrong first try or using Show solution counts as a loss.
 - **Duel**: local two-player game with full rules (chess.js): castling, en passant, promotion picker, check, mate, stalemate, repetition, 50-move rule and insufficient material.
 - 5:00 clocks for each side. Each clock starts after that side's first move. Running out of time loses, or draws if the opponent can't mate.
 - Draw offer (the other side accepts or declines), resign, and stepping back/forward through the moves (also with the ← → keys).
