@@ -19,13 +19,15 @@ npm run build      # production build into dist/
 
 ## What works
 
+- **Puzzles** (the app opens here): random puzzles from the public [Lichess API](https://lichess.org/api#tag/Puzzles) (`/api/puzzle/next`, no account needed). The opponent's last move is played first, then you solve. Opponent replies play automatically, and any mating move is accepted. There's a hint (highlights the piece to move), Show solution (flag) and Next Puzzle. If Lichess can't be reached, it falls back to built-in puzzles.
+- **Puzzle rating**: your Elo, starting at 1500, goes up or down against each puzzle's Lichess rating. It's saved in the browser. A wrong first try or using Show solution counts as a loss.
 - **Duel**: local two-player game with full rules (chess.js): castling, en passant, promotion picker, check, mate, stalemate, repetition, 50-move rule and insufficient material.
 - 5:00 clocks for each side. Each clock starts after that side's first move. Running out of time loses, or draws if the opponent can't mate.
 - Draw offer (the other side accepts or declines), resign, and stepping back/forward through the moves (also with the ← → keys).
+- Whose move it is: the clock of the side to move glows, and its name plate shows a pulsing **TO MOVE** tag.
 - Click-to-move or drag-and-drop, with legal-move dots, last-move and check highlights.
-- **AI Bot**: you play Blue against a small alpha-beta engine that runs in a Web Worker. **Hint** (lightbulb) asks the same engine for a move.
-- **Puzzles**: starter set of mate puzzles with hints and a Next Puzzle button.
-- **Club**: placeholder screen.
+- **Houses / Clubs**: placeholder screens.
+- A small alpha-beta engine (Web Worker) powers the Duel hint. A "vs bot" mode is ready but not in the menu yet (`<GameScreen mode="bot" />`).
 - Sound toggle (synthesised sounds, remembered between visits). Shows a "rotate your device" screen in portrait on phones and tablets.
 
 ## Layout
@@ -33,8 +35,11 @@ npm run build      # production build into dist/
 ```
 src/
   App.tsx                 left menu + current mode screen
-  screens/GameScreen.tsx  Duel / AI Bot / Puzzles (clocks, mascot, board, controls, dialogs)
-  screens/ClubScreen.tsx  placeholder
+  screens/PuzzleScreen.tsx      Lichess puzzles + rating
+  screens/GameScreen.tsx        Duel (and the hidden vs-bot mode)
+  screens/ComingSoonScreen.tsx  Houses / Clubs placeholders
+  modes/lichess.ts              Lichess puzzle client (+ offline fallback)
+  game/rating.ts                local puzzle Elo
   game/useChessGame.ts    rules, clocks, results, history cursor
   game/sound.ts           sound effects + mute setting
   engine/                 bot / hint engine (engine.ts) and its Web Worker wrapper
@@ -48,6 +53,6 @@ The whole UI sits on a fixed 16:9 stage that scales to fit the window. All sizes
 ## Roadmap
 
 - Stronger bot: swap `engine/engine.ts` for Stockfish WASM, keeping the `askEngine` call the same. Add difficulty levels.
-- Puzzles: load from the Lichess puzzle DB or an API. Add rating and streaks.
-- Club / online Duel: accounts plus a realtime backend (e.g. Supabase or a WebSocket server), with houses, chat and challenges.
-- Art: no unselected art exists yet for "AI Bot" or "Club" (currently a dimmed copy of the selected art), and no Viking mascot (the scholar avatars stand in for it).
+- Puzzles: themes and difficulty filters, streaks, and a server-side rating once accounts exist.
+- Houses / Clubs / online Duel: accounts plus a realtime backend (e.g. Supabase or a WebSocket server), with chat and challenges.
+- Art: there's no Viking mascot yet (the scholar avatars stand in for it).

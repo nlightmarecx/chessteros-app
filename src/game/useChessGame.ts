@@ -66,6 +66,9 @@ export function useChessGame({ fen, timeMs = 5 * 60 * 1000 }: Options = {}) {
   const [now, setNow] = useState(() => performance.now());
 
   const chess = chessRef.current;
+  // callbacks read these refs so a callback captured before reset() still acts on the current game
+  const resultRef = useRef(result);
+  resultRef.current = result;
   const turn = chess.turn();
   const isLive = view === moves.length;
 
@@ -104,7 +107,8 @@ export function useChessGame({ fen, timeMs = 5 * 60 * 1000 }: Options = {}) {
 
   const move = useCallback(
     (input: MoveInput): Move | null => {
-      if (result) return null;
+      const chess = chessRef.current;
+      if (resultRef.current) return null;
       let m: Move;
       try {
         m = chess.move(input);
@@ -126,12 +130,13 @@ export function useChessGame({ fen, timeMs = 5 * 60 * 1000 }: Options = {}) {
       if (r) setResult(r);
       return m;
     },
-    [chess, result, timeMs],
+    [timeMs],
   );
 
   const endGame = useCallback(
     (r: GameResult) => {
-      if (result) return;
+      const chess = chessRef.current;
+      if (resultRef.current) return;
       setResult(r);
       setClock((c) => {
         if (c.since == null) return c;
@@ -139,7 +144,7 @@ export function useChessGame({ fen, timeMs = 5 * 60 * 1000 }: Options = {}) {
         return { ...c, [chess.turn()]: Math.max(0, c[chess.turn()] - (t - c.since)), since: null };
       });
     },
-    [chess, result],
+    [],
   );
 
   const resign = useCallback(
@@ -162,12 +167,13 @@ export function useChessGame({ fen, timeMs = 5 * 60 * 1000 }: Options = {}) {
 
   const undoLast = useCallback(
     (count = 1) => {
+      const chess = chessRef.current;
       for (let i = 0; i < count && chess.history().length; i++) chess.undo();
       setMoves((prev) => prev.slice(0, Math.max(0, prev.length - count)));
       setView((v) => Math.max(0, Math.min(v, chess.history().length)));
       setResult(null);
     },
-    [chess],
+    [],
   );
 
   const legalTargets = useCallback(

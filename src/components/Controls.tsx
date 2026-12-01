@@ -4,6 +4,7 @@ import { ChevronIcon, DoubleChevronIcon, FlagIcon, HandshakeIcon } from './Icons
 interface Props {
   onDraw: () => void;
   onResign: () => void;
+  resignLabel?: string;
   onPrev: () => void;
   onNext: () => void;
   onHint: () => void;
@@ -26,7 +27,7 @@ export function Controls(p: Props) {
         </button>
       </div>
       <div className="control-cell">
-        <button className="round-btn" onClick={p.onResign} disabled={!p.canResign} aria-label="Resign">
+        <button className="round-btn" onClick={p.onResign} disabled={!p.canResign} aria-label={p.resignLabel ?? "Resign"} title={p.resignLabel ?? "Resign"}>
           <FlagIcon className="icon-flag" />
         </button>
       </div>

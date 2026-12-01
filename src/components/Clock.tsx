@@ -9,20 +9,21 @@ export function formatClock(ms: number | null) {
 
 interface Props {
   ms: number | null;
+  /** show this instead of a time (e.g. a rating) */
+  text?: string;
   active: boolean;
   label: string;
-  className?: string;
 }
 
-export function Clock({ ms, active, label, className = '' }: Props) {
-  const low = ms != null && ms < 30_000;
+export function Clock({ ms, text, active, label }: Props) {
+  const low = text == null && ms != null && ms < 30_000;
   return (
     <div
-      className={`clock ${className}${active ? ' clock-active' : ''}${low ? ' clock-low' : ''}`}
-      role="timer"
-      aria-label={`${label} clock`}
+      className={`clock${active ? ' clock-active' : ''}${low ? ' clock-low' : ''}`}
+      role={text == null ? 'timer' : undefined}
+      aria-label={`${label}: ${text ?? formatClock(ms)}`}
     >
-      <span className="clock-digits">{formatClock(ms)}</span>
+      <span className="clock-digits">{text ?? formatClock(ms)}</span>
     </div>
   );
 }

@@ -90,6 +90,18 @@ button:focus-visible {
   display: block;
   filter: drop-shadow(0 0.4cqh 0.5cqh rgb(70 30 0 / 0.45));
 }
+.pad .pad-art-on {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.12);
+  visibility: hidden;
+}
+.pad-on .pad-art {
+  visibility: hidden;
+}
+.pad-on .pad-art-on {
+  visibility: visible;
+}
 .pad:hover {
   transform: translateX(0.6cqh);
 }
@@ -128,16 +140,76 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
 }
-.left-top,
-.left-bottom {
+.left-col {
+  position: relative;
+}
+.sound-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+}
+.sound-corner .sound-btn {
+  width: 8.5cqh;
+  height: 8.5cqh;
+}
+
+/* a player plate: clock box + caption (name, rating, turn marker); top and bottom mirror each other */
+.plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqh;
+}
+.plate-caption {
   display: flex;
   align-items: center;
-  gap: 2cqh;
+  gap: 0.9cqh;
+  padding: 0.5cqh 1.6cqh;
+  border-radius: 99px;
+  background: rgb(70 32 8 / 0.55);
+  color: #fff3d6;
+  font-size: 2.3cqh;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.2s, box-shadow 0.2s;
 }
-.left-top {
-  align-self: stretch;
-  justify-content: space-between;
-  padding-left: 1cqh;
+.plate-to-move {
+  background: rgb(70 32 8 / 0.85);
+  box-shadow: 0 0 0 0.3cqh #ffd86b, 0 0 1.6cqh rgb(255 210 90 / 0.8);
+}
+.side-dot {
+  width: 2cqh;
+  height: 2cqh;
+  border-radius: 50%;
+  border: 0.3cqh solid #f3c35b;
+  flex: none;
+}
+.side-w {
+  background: radial-gradient(circle at 35% 35%, #7fa6f0, #23489a);
+}
+.side-b {
+  background: radial-gradient(circle at 35% 35%, #7cc46f, #1f6a26);
+}
+.plate-rating {
+  color: #ffd86b;
+}
+.move-tag {
+  padding: 0.1cqh 0.9cqh;
+  border-radius: 99px;
+  background: #ffd86b;
+  color: #5a2a0c;
+  font-size: 1.8cqh;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1cqh;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.6;
+  }
 }
 
 .clock {
@@ -581,6 +653,21 @@ button:focus-visible {
 .club-panel p {
   font-size: 2.8cqh;
   max-width: 60cqh;
+}
+.club-art {
+  width: 30cqh;
+  margin-bottom: 1cqh;
+  filter: drop-shadow(0 0.8cqh 1cqh rgb(60 25 0 / 0.4));
+}
+.soon-tag {
+  margin-top: 1cqh;
+  padding: 0.8cqh 2.4cqh;
+  border-radius: 99px;
+  background: #2f8a2a;
+  color: #fff3d6;
+  font-weight: 700;
+  font-size: 2.4cqh;
+  box-shadow: inset 0 0 0 0.3cqh #f0c070;
 }
 .club-cards {
   display: flex;
