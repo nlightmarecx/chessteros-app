@@ -18,10 +18,9 @@ export interface PlateProps {
 function Plate({ p, position }: { p: PlateProps; position: 'top' | 'bottom' }) {
   const caption = (
     <div className={`plate-caption${p.toMove ? ' plate-to-move' : ''}`}>
-      {p.color && <span className={`side-dot side-${p.color}`} />}
+      {p.color && <span className={`side-dot side-${p.color}${p.toMove ? " side-dot-turn" : ""}`} title={p.toMove ? "to move" : undefined} />}
       <span className="plate-name">{p.name}</span>
       {p.rating != null && <span className="plate-rating">{p.rating}</span>}
-      {p.toMove && <span className="move-tag">to move</span>}
     </div>
   );
   return (
@@ -50,8 +49,8 @@ export function LeftColumn({
       <div className="sound-corner">
         <SoundToggle />
       </div>
-      <Plate p={top} position="top" />
       <Mascot mood={mood} says={says} />
+      <Plate p={top} position="top" />
       <Plate p={bottom} position="bottom" />
     </section>
   );

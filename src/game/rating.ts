@@ -2,8 +2,8 @@
 // against each puzzle's Lichess rating using the standard Elo formula.
 // Swap for a server-side rating once accounts exist.
 
-const KEY = 'chessteros.puzzleRating';
-export const START_RATING = 1500;
+const KEY = "chessteros.puzzleRating.v2"; // v2: everyone starts at 600
+export const START_RATING = 600;
 
 export interface RatingState {
   rating: number;

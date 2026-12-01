@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "assets": "node scripts/process-assets.mjs",
-    "check:puzzles": "node scripts/check-puzzles.ts"
+    "check:puzzles": "node scripts/check-puzzles.ts",
+    "deploy": "bash scripts/deploy-pages.sh"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

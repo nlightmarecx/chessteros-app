@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = process.env.CHESSTEROS_ART ?? path.resolve(root, '../DIYM Chessteros');
@@ -104,8 +105,6 @@ await cutout('Hint.png', 'hint.webp', 200);
   await toSharp(board).extract({ left: 38, top: 38, width: 1180, height: 1180 }).resize(1024).modulate({ saturation: 0.7, brightness: 0.98 }).webp({ quality: 86, alphaQuality: 90 }).toFile(path.join(OUT, 'board.webp'));
 }
 await sharp(src('Layer 1 - Background.png')).modulate(MUTE_BG).webp({ quality: 80 }).toFile(path.join(OUT, 'background.webp'));
-for (const n of [1, 2, 3])
-  await sharp(src(`Avatar ${n}.png`)).trim().resize({ height: 640 }).webp({ quality: 88 }).toFile(path.join(OUT, `avatar-${n}.webp`));
 await sharp(src('King Piece.png')).trim().resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(root, 'public/favicon.png'));
 
 // ---------- piece sheet ----------
@@ -152,5 +151,27 @@ for (const [type, [x0, y0, x1, y1]] of Object.entries(regions)) {
       .toFile(path.join(OUT, 'pieces', `${color}${type}.webp`));
   }
   console.log('piece', type, box);
+}
+// ---------- mascot (Rustaveli) ----------
+// Still image: used as the video poster and on browsers without transparent-video support (Safari).
+{
+  const img = floodRemove(await loadRGBA(src('Avatar Rustveli 2.webp')), nearWhite);
+  await toSharp(img).extract(bbox(img)).resize({ height: 720 }).webp({ quality: 88, alphaQuality: 90 }).toFile(path.join(OUT, 'mascot.webp'));
+}
+// Videos: key out the light studio background into transparent VP9 WebM. Needs ffmpeg on PATH.
+const videos = [
+  ['gemini_generated_video_7b46d6a1.mp4', 'mascot-loop.webm'],
+  ['gemini_generated_video_9f803f63.mp4', 'mascot-intro.webm'],
+];
+for (const [file, out] of videos) {
+  try {
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src(file), '-an', '-vf',
+      'crop=600:1240:60:40,scale=360:-2,format=rgba,colorkey=0xEEE9E2:0.10:0.08,format=yuva420p',
+      '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '34', '-row-mt', '1', '-auto-alt-ref', '0',
+      path.join(OUT, out)]);
+    console.log('video', out);
+  } catch (e) {
+    console.warn('skipped video (is ffmpeg installed?)', out, e.message);
+  }
 }
 console.log('done');

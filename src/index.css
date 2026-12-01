@@ -63,8 +63,8 @@ button:focus-visible {
   inset: 0;
   display: flex;
   align-items: center;
-  gap: calc(1.6 * var(--u));
-  padding: 0 calc(2 * var(--u)) 0 0;
+  gap: calc(1.2 * var(--u));
+  padding: 0 calc(1.5 * var(--u)) 0 0;
 }
 /* every column is the same height; only the menu plank runs edge to edge */
 .stage > * {
@@ -79,7 +79,7 @@ button:focus-visible {
 
 /* ---------- left menu: a wooden plank on the very left edge, pads cut off by it ---------- */
 .side-menu {
-  width: calc(18 * var(--u));
+  width: calc(16 * var(--u));
   flex: none;
   padding: calc(2.5 * var(--u)) calc(1.2 * var(--u)) calc(2.5 * var(--u)) 0;
   display: flex;
@@ -127,10 +127,10 @@ button:focus-visible {
   transform: translateX(calc(0.6 * var(--u)));
 }
 
-/* ---------- mascot column: mascot on the left, plates hugging the board ---------- */
+/* ---------- mascot column: mascot between two plates, plates hugging the board ---------- */
 .left-col {
   position: relative;
-  width: calc(44 * var(--u));
+  width: calc(31 * var(--u));
   flex: none;
   display: flex;
   flex-direction: column;
@@ -180,6 +180,15 @@ button:focus-visible {
   border: calc(0.3 * var(--u)) solid #f3c35b;
   flex: none;
 }
+.side-dot-turn {
+  box-shadow: 0 0 0 calc(0.35 * var(--u)) #ffd86b, 0 0 calc(1.2 * var(--u)) #ffd86b;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
 .side-w {
   background: radial-gradient(circle at 35% 35%, #7fa6f0, #23489a);
 }
@@ -189,25 +198,8 @@ button:focus-visible {
 .plate-rating {
   color: #ffd86b;
 }
-.move-tag {
-  padding: calc(0.1 * var(--u)) calc(0.9 * var(--u));
-  border-radius: 99px;
-  background: #ffd86b;
-  color: #5a2a0c;
-  font-size: calc(1.8 * var(--u));
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: calc(0.1 * var(--u));
-  animation: pulse 1.2s ease-in-out infinite;
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.6;
-  }
-}
-
 .clock {
-  min-width: calc(25 * var(--u));
+  min-width: calc(23 * var(--u));
   padding: calc(1.2 * var(--u)) calc(2.4 * var(--u));
   border-radius: calc(2 * var(--u));
   background: linear-gradient(#6b3a17, #3d1e08);
@@ -245,62 +237,66 @@ button:focus-visible {
   text-shadow: 0 0 calc(1.2 * var(--u)) rgb(255 90 60 / 0.9);
 }
 
+/* the mascot fills the space between the two plates; the bubble overlays its body */
 .mascot {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
+  position: absolute;
+  inset: calc(16.5 * var(--u)) 0;
   display: flex;
-  justify-content: flex-start;
-  align-items: flex-end;
-  padding: calc(2 * var(--u)) 0 calc(1 * var(--u));
+  justify-content: center;
 }
-.mascot-img {
+.mascot-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  max-width: 66%;
   object-fit: contain;
-  filter: drop-shadow(0 calc(1.2 * var(--u)) calc(1.2 * var(--u)) rgb(70 30 0 / 0.45));
-  animation: bob 4s ease-in-out infinite;
+  object-position: center;
+  filter: drop-shadow(0 calc(1.2 * var(--u)) calc(1.2 * var(--u)) rgb(70 30 0 / 0.4));
+  pointer-events: none;
 }
-@keyframes bob {
-  50% {
-    transform: translateY(calc(-0.8 * var(--u)));
-  }
-}
-/* bubble sits beside the face, its tail pointing at the mouth */
 .speech {
   position: absolute;
-  top: 38%;
-  left: 55%;
-  right: 0;
-  transform-origin: left center;
-  padding: calc(1.2 * var(--u)) calc(1.6 * var(--u));
-  background: var(--cream);
+  left: 4%;
+  right: 4%;
+  top: 46%;
+  padding: calc(1 * var(--u)) calc(1.4 * var(--u));
+  background: rgb(255 243 214 / 0.95);
   color: #4a2307;
-  border: calc(0.4 * var(--u)) solid #b57a1d;
-  border-radius: calc(2 * var(--u));
-  font-size: calc(2.6 * var(--u));
+  border: calc(0.35 * var(--u)) solid #b57a1d;
+  border-radius: calc(1.8 * var(--u));
+  font-size: calc(2.3 * var(--u));
   font-weight: 600;
   line-height: 1.2;
+  text-align: center;
   box-shadow: 0 calc(0.6 * var(--u)) calc(1 * var(--u)) rgb(60 25 0 / 0.35);
   z-index: 2;
-  animation: pop 0.25s ease-out;
+  pointer-events: none;
+  animation: bubble 4.5s ease-in-out forwards;
 }
 .speech::before {
-  content: "";
+  content: '';
   position: absolute;
-  left: calc(-2.2 * var(--u));
-  top: calc(2 * var(--u));
-  border: calc(1.1 * var(--u)) solid transparent;
-  border-right: calc(1.6 * var(--u)) solid #b57a1d;
+  left: 50%;
+  top: calc(-1.6 * var(--u));
+  margin-left: calc(-1 * var(--u));
+  border: calc(1 * var(--u)) solid transparent;
+  border-bottom: calc(1.4 * var(--u)) solid #b57a1d;
 }
-.speech::after {
-  content: "";
-  position: absolute;
-  left: calc(-1.5 * var(--u));
-  top: calc(2.3 * var(--u));
-  border: calc(0.8 * var(--u)) solid transparent;
-  border-right: calc(1.2 * var(--u)) solid var(--cream);
+@keyframes bubble {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  6% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes pop {
   from {
@@ -456,7 +452,7 @@ button:focus-visible {
 
 /* ---------- right controls ---------- */
 .controls {
-  width: calc(17 * var(--u));
+  width: calc(15.5 * var(--u));
   flex: none;
   display: flex;
   flex-direction: column;
@@ -748,8 +744,8 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   border-radius: calc(2 * var(--u));
-  background: linear-gradient(rgb(90 50 15 / 0.18), rgb(90 50 15 / 0.08));
-  box-shadow: inset 0 0 0 calc(0.3 * var(--u)) rgb(140 80 30 / 0.35);
+  background: #6aa140;
+  box-shadow: inset 0 0 0 calc(0.5 * var(--u)) #c99a5b, inset 0 0 0 calc(0.9 * var(--u)) #4a2a12, 0 calc(1 * var(--u)) calc(1.6 * var(--u)) rgb(60 25 0 / 0.4);
   overflow: hidden;
 }
 .path-head {
@@ -788,6 +784,22 @@ button:focus-visible {
 }
 .path-track {
   position: relative;
+  /* the map: meadow at the bottom (easy), forest in the middle, lava and ice towards the top (hard) */
+  background:
+    radial-gradient(ellipse 45% 7% at 92% 18%, rgb(196 228 250 / 0.95), transparent 70%),
+    radial-gradient(ellipse 40% 9% at 96% 30%, rgb(176 214 245 / 0.9), transparent 70%),
+    radial-gradient(ellipse 42% 7% at 4% 10%, rgb(235 110 40 / 0.9), transparent 70%),
+    radial-gradient(ellipse 38% 8% at 0% 22%, rgb(170 60 30 / 0.85), transparent 70%),
+    radial-gradient(ellipse 50% 6% at 100% 52%, rgb(180 220 245 / 0.8), transparent 70%),
+    radial-gradient(ellipse 45% 6% at 0% 64%, rgb(120 120 125 / 0.8), transparent 70%),
+    linear-gradient(#5f8f3a 0%, #6aa140 25%, #7db34c 55%, #94c25a 80%, #a8cf6c 100%);
+}
+.map-decor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(0.3 * var(--u)) calc(0.3 * var(--u)) rgb(0 40 0 / 0.4));
 }
 .path-road {
   position: absolute;
@@ -797,41 +809,59 @@ button:focus-visible {
 }
 .path-node {
   position: absolute;
-  width: calc(8 * var(--u));
-  height: calc(8 * var(--u));
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #fff3d6;
-  font-weight: 700;
-  font-size: calc(3 * var(--u));
-  background: radial-gradient(circle at 35% 30%, #6fbf4a, #2f8a2a 60%, #1d5e1c);
+  padding: 0;
+  background: radial-gradient(circle at 35% 30%, #7ed05a, #2f8a2a 70%);
   box-shadow:
-    inset 0 0 0 calc(0.45 * var(--u)) #f0c070,
+    inset 0 0 0 calc(0.5 * var(--u)) #f0c070,
     0 calc(0.6 * var(--u)) 0 #5a3a12,
     0 calc(1 * var(--u)) calc(1.2 * var(--u)) rgb(40 15 0 / 0.4);
   transition: transform 0.15s;
+}
+/* a tiny chessboard inside every level badge, like the reference map */
+.path-node-board {
+  position: absolute;
+  inset: calc(1.1 * var(--u));
+  border-radius: 50%;
+  background: repeating-conic-gradient(#f1d7a6 0% 25%, #b9763a 0% 50%) 0 0 / 50% 50%;
+  box-shadow: inset 0 0 0 calc(0.25 * var(--u)) rgb(60 30 5 / 0.6);
+}
+.path-node-num {
+  position: absolute;
+  top: calc(-1.2 * var(--u));
+  right: calc(-1.2 * var(--u));
+  min-width: calc(3.8 * var(--u));
+  height: calc(3.8 * var(--u));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff3d6;
+  color: #5a2a0c;
+  font-size: calc(2.1 * var(--u));
+  font-weight: 700;
+  box-shadow: inset 0 0 0 calc(0.25 * var(--u)) #c99140, 0 calc(0.3 * var(--u)) calc(0.5 * var(--u)) rgb(0 0 0 / 0.35);
 }
 .path-node:not(:disabled):hover {
   transform: translate(-50%, -50%) scale(1.08);
 }
 .path-node-done {
-  background: radial-gradient(circle at 35% 30%, #ffe08a, #e0a530 60%, #a66d12);
-  color: #6b3612;
+  background: radial-gradient(circle at 35% 30%, #ffe08a, #e0a530 70%);
 }
 .path-node.path-node-locked {
-  background: radial-gradient(circle at 35% 30%, #c9b79c, #9c8a70 60%, #7a6a52);
-  font-size: calc(2.4 * var(--u));
-  opacity: 1;
-  filter: none;
+  background: radial-gradient(circle at 35% 30%, #c9b79c, #8a7a62 70%);
+}
+.path-node-locked .path-node-board {
+  filter: grayscale(1) brightness(0.8);
 }
 .path-node-current {
-  width: calc(10 * var(--u));
-  height: calc(10 * var(--u));
-  font-size: calc(3.6 * var(--u));
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+  background: radial-gradient(circle at 35% 30%, #ffb347, #e07a1a 70%);
   box-shadow:
-    inset 0 0 0 calc(0.45 * var(--u)) #f0c070,
+    inset 0 0 0 calc(0.5 * var(--u)) #f0c070,
     0 calc(0.6 * var(--u)) 0 #5a3a12,
     0 0 0 calc(0.7 * var(--u)) rgb(255 216 107 / 0.55),
     0 0 calc(2.4 * var(--u)) rgb(255 210 90 / 0.9);
@@ -840,7 +870,7 @@ button:focus-visible {
 @keyframes node-pulse {
   50% {
     box-shadow:
-      inset 0 0 0 calc(0.45 * var(--u)) #f0c070,
+      inset 0 0 0 calc(0.5 * var(--u)) #f0c070,
       0 calc(0.6 * var(--u)) 0 #5a3a12,
       0 0 0 calc(1.3 * var(--u)) rgb(255 216 107 / 0.25),
       0 0 calc(3 * var(--u)) rgb(255 210 90 / 0.9);
@@ -848,7 +878,7 @@ button:focus-visible {
 }
 .path-node-count {
   position: absolute;
-  bottom: calc(-2.2 * var(--u));
+  bottom: calc(-2.4 * var(--u));
   padding: 0 calc(0.8 * var(--u));
   border-radius: 99px;
   background: #5e3615;
