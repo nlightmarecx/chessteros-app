@@ -70,10 +70,14 @@ const toSharp = (img) => sharp(img.data, { raw: { width: img.w, height: img.h, c
 // ---------- UI pads / icons on white ----------
 const nearWhite = (r, g, b) => r > 228 && g > 222 && b > 210 && Math.max(r, g, b) - Math.min(r, g, b) < 40;
 
-async function cutout(file, outName, width) {
+// The raw art is very orange; tone it toward the softer, natural wood of the mockup.
+const MUTE = { saturation: 0.62, brightness: 0.97 };
+const MUTE_BG = { saturation: 0.72, brightness: 0.88 };
+
+async function cutout(file, outName, width, mute = MUTE) {
   const img = floodRemove(await loadRGBA(src(file)), nearWhite);
   const box = bbox(img);
-  await toSharp(img).extract(box).resize({ width }).webp({ quality: 88, alphaQuality: 90 }).toFile(path.join(OUT, outName));
+  await toSharp(img).extract(box).resize({ width }).modulate(mute).webp({ quality: 88, alphaQuality: 90 }).toFile(path.join(OUT, outName));
   console.log('pad', outName);
 }
 
@@ -89,7 +93,7 @@ const pads = [
   ['Blank Pad Selected.png', 'pad-blank-on.webp'],
   ['Chats Selected.webp', 'pad-chats-on.webp'],
 ];
-for (const [f, o] of pads) await cutout(f, o, 320);
+for (const [f, o] of pads) await cutout(f, o, 320, o.includes('-on') ? { saturation: 0.8 } : MUTE);
 await cutout('Hint.png', 'hint.webp', 200);
 
 // ---------- big images ----------
@@ -97,9 +101,9 @@ await cutout('Hint.png', 'hint.webp', 200);
 // Squares sit inside at roughly left/top 1.8%, right/bottom 1% — see .squares in index.css.
 {
   const board = floodRemove(await loadRGBA(src('Board.png')), nearWhite);
-  await toSharp(board).extract({ left: 38, top: 38, width: 1180, height: 1180 }).resize(1024).webp({ quality: 86, alphaQuality: 90 }).toFile(path.join(OUT, 'board.webp'));
+  await toSharp(board).extract({ left: 38, top: 38, width: 1180, height: 1180 }).resize(1024).modulate({ saturation: 0.7, brightness: 0.98 }).webp({ quality: 86, alphaQuality: 90 }).toFile(path.join(OUT, 'board.webp'));
 }
-await sharp(src('Layer 1 - Background.png')).webp({ quality: 80 }).toFile(path.join(OUT, 'background.webp'));
+await sharp(src('Layer 1 - Background.png')).modulate(MUTE_BG).webp({ quality: 80 }).toFile(path.join(OUT, 'background.webp'));
 for (const n of [1, 2, 3])
   await sharp(src(`Avatar ${n}.png`)).trim().resize({ height: 640 }).webp({ quality: 88 }).toFile(path.join(OUT, `avatar-${n}.webp`));
 await sharp(src('King Piece.png')).trim().resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(root, 'public/favicon.png'));

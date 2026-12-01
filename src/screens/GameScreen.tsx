@@ -142,6 +142,7 @@ export function GameScreen({ mode }: { mode: PlayMode }) {
 
   return (
     <>
+      <div className="spacer" />
       <LeftColumn top={plate('b')} bottom={plate('w')} mood={mood} says={says} />
 
       <main className="board-col">

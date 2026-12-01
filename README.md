@@ -26,7 +26,9 @@ npm run build      # production build into dist/
 - Draw offer (the other side accepts or declines), resign, and stepping back/forward through the moves (also with the ← → keys).
 - Whose move it is: the clock of the side to move glows, and its name plate shows a pulsing **TO MOVE** tag.
 - Click-to-move or drag-and-drop, with legal-move dots, last-move and check highlights.
-- **Houses / Clubs**: placeholder screens.
+- **Puzzle path**: a Duolingo-style road of 15 levels, from Level 0 (Mate in 1, easiest) up to a grandmaster mix. Each level is a Lichess theme at a set difficulty. Solve 5 cleanly to unlock the next. Progress is saved in the browser (`modes/levels.ts`).
+- **Houses**: five house banners (Kyoto, Memphis, Athens, Oslo, Lyon) with points, rank and Join. Points are placeholders, and the house avatars are stand-ins.
+- **Clubs**: a search-engine-style directory of after-school clubs in Tbilisi (chess, robotics & STEAM, sports, arts & literature) with search, sort and two promoted "Ad" slots on top. Pick opens the details and a trial-lesson request (demo). Names and addresses are researched. Trainers, prices and ratings are placeholders (`modes/clubs.ts`).
 - A small alpha-beta engine (Web Worker) powers the Duel hint. A "vs bot" mode is ready but not in the menu yet (`<GameScreen mode="bot" />`).
 - Sound toggle (synthesised sounds, remembered between visits). Shows a "rotate your device" screen in portrait on phones and tablets.
 
@@ -37,7 +39,9 @@ src/
   App.tsx                 left menu + current mode screen
   screens/PuzzleScreen.tsx      Lichess puzzles + rating
   screens/GameScreen.tsx        Duel (and the hidden vs-bot mode)
-  screens/ComingSoonScreen.tsx  Houses / Clubs placeholders
+  screens/HousesScreen.tsx      house cup banners
+  screens/ClubsScreen.tsx       club directory
+  modes/levels.ts               puzzle path levels + progress
   modes/lichess.ts              Lichess puzzle client (+ offline fallback)
   game/rating.ts                local puzzle Elo
   game/useChessGame.ts    rules, clocks, results, history cursor

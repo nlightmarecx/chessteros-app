@@ -9,6 +9,8 @@ import { useMoveSounds, useNote } from '../game/hooks';
 import { play } from '../game/sound';
 import { applyResult, loadRating, type RatingState } from '../game/rating';
 import { fetchPuzzle, uciToMove, type LoadedPuzzle } from '../modes/lichess';
+import { LEVELS, loadPath, recordSolve, type PathProgress } from '../modes/levels';
+import { PuzzlePath } from '../components/PuzzlePath';
 import { SIDE_NAME } from '../assets/pieces';
 
 type Status = 'loading' | 'intro' | 'solving' | 'wrong' | 'solved';
@@ -22,6 +24,8 @@ export function PuzzleScreen() {
   const [failed, setFailed] = useState(false); // already counted as a loss for rating
   const [rating, setRating] = useState<RatingState>(loadRating);
   const [delta, setDelta] = useState<number | null>(null);
+  const [path, setPath] = useState<PathProgress>(loadPath);
+  const [level, setLevel] = useState(() => loadPath().unlocked);
   const [hint, setHint] = useState<{ from: string; to?: string } | null>(null);
   const { note, say } = useNote();
   const busy = useRef(false);
@@ -43,7 +47,7 @@ export function PuzzleScreen() {
     setStatus('loading');
     setDelta(null);
     const id = ++loadId.current;
-    const p = await fetchPuzzle();
+    const p = await fetchPuzzle(LEVELS[level]);
     if (id !== loadId.current) return;
     setPuzzle(p);
     setFailed(false);
@@ -59,7 +63,7 @@ export function PuzzleScreen() {
       setStatus('solving');
       busy.current = false;
     }
-  }, [reset, move]);
+  }, [reset, move, level]);
 
   // start on a puzzle as soon as the screen opens
   useEffect(() => {
@@ -91,7 +95,15 @@ export function PuzzleScreen() {
     if (uci === expected || mates) {
       if (mates || step + 1 >= puzzle.solution.length) {
         setStatus('solved');
-        if (!failed) rate(true);
+        if (!failed) {
+          rate(true);
+          const { next, completed } = recordSolve(path, level);
+          setPath(next);
+          if (completed) {
+            say(level + 1 < LEVELS.length ? `Level ${level} complete! Level ${level + 1} unlocked.` : "You finished the whole path!", 4000);
+            if (level + 1 < LEVELS.length) later(() => setLevel(level + 1), 2500);
+          }
+        }
         later(() => play('end'), 250);
         return;
       }
@@ -161,6 +173,7 @@ export function PuzzleScreen() {
 
   return (
     <>
+      <PuzzlePath progress={path} current={level} onSelect={setLevel} />
       <LeftColumn
         top={{
           color: other(solver),

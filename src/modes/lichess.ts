@@ -66,11 +66,15 @@ function localPuzzle(): LoadedPuzzle {
 
 /**
  * Fetches a random puzzle from the public Lichess API (no account needed).
- * Falls back to the built-in puzzles when offline or rate-limited.
+ * `angle` = Lichess theme (mateIn1, fork, …), `difficulty` = easiest … hardest.
+ * Falls back to the built-in puzzles when offline or rate-limited (HTTP 429).
  */
-export async function fetchPuzzle(): Promise<LoadedPuzzle> {
+export async function fetchPuzzle(opts: { angle?: string; difficulty?: string } = {}): Promise<LoadedPuzzle> {
   try {
-    const res = await fetch('https://lichess.org/api/puzzle/next', { headers: { Accept: 'application/json' } });
+    const qs = new URLSearchParams();
+    if (opts.angle) qs.set('angle', opts.angle);
+    if (opts.difficulty) qs.set('difficulty', opts.difficulty);
+    const res = await fetch(`https://lichess.org/api/puzzle/next?${qs}`, { headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error(`Lichess ${res.status}`);
     const puzzle = fromLichess(await res.json());
     // sanity-check: the solution must be legal from the puzzle position
