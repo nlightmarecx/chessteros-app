@@ -140,7 +140,7 @@ button:focus-visible {
 /* right next to the mascot, at the top of his area */
 .sound-corner {
   position: absolute;
-  top: calc(18 * var(--u));
+  top: calc(3 * var(--u));
   left: calc(0.5 * var(--u));
   z-index: 3;
 }
@@ -280,9 +280,10 @@ button:focus-visible {
   right: 4%;
   top: 46%;
   padding: calc(1 * var(--u)) calc(1.4 * var(--u));
-  background: rgb(255 243 214 / 0.95);
-  color: #4a2307;
-  border: calc(0.35 * var(--u)) solid #b57a1d;
+  background: rgb(255 243 214 / 0.55);
+  color: #3a1a05;
+  text-shadow: 0 0 calc(0.6 * var(--u)) rgb(255 243 214 / 0.9);
+  border: calc(0.35 * var(--u)) solid rgb(181 122 29 / 0.7);
   border-radius: calc(1.8 * var(--u));
   font-size: calc(2.3 * var(--u));
   font-weight: 600;
