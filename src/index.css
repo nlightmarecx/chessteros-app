@@ -137,15 +137,35 @@ button:focus-visible {
   align-items: flex-end;
   justify-content: space-between;
 }
+/* right next to the mascot, at the top of his area */
 .sound-corner {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: calc(18 * var(--u));
+  left: calc(0.5 * var(--u));
   z-index: 3;
 }
 .sound-corner .sound-btn {
-  width: calc(8.5 * var(--u));
-  height: calc(8.5 * var(--u));
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+}
+.sound-calling {
+  animation: heartbeat 1.3s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.22);
+  }
+  20% {
+    transform: scale(1.02);
+  }
+  30% {
+    transform: scale(1.18);
+  }
 }
 
 /* a player plate: clock box + caption (name, rating, turn marker); top and bottom mirror each other */
