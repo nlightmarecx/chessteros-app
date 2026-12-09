@@ -34,6 +34,8 @@ export function HousesScreen() {
           const isMine = mine === h.id;
           return (
             <section key={h.id} className={`house${isMine ? ' house-mine' : ''}`} style={{ ['--ink' as string]: h.text }}>
+              <div className="house-pair">
+              <img className="house-avatar" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
               <div className="banner">
                 <img className="banner-art" src={h.banner} alt="" draggable={false} />
                 <span className="house-rank">#{rank}</span>
@@ -46,7 +48,7 @@ export function HousesScreen() {
                   <span>Points</span>
                 </div>
               </div>
-              <img className="house-avatar" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
+              </div>
               <button className={isMine ? 'wood-btn' : 'wood-btn wood-btn-primary'} onClick={() => join(h.id)} disabled={isMine}>
                 {isMine ? 'Your house' : 'Join'}
               </button>

@@ -8,7 +8,7 @@
   --green: #2f7d32;
   --blue: #2f5fb3;
   color-scheme: light;
-  font-family: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  font-family: 'Fredoka', 'Noto Sans Georgian', 'Trebuchet MS', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1135,7 +1135,9 @@ button:focus-visible {
 }
 
 /* ---------- houses ---------- */
+/* --hu sizes the banners and figures; phones in landscape get bigger ones and scroll sideways. */
 .houses {
+  --hu: var(--u);
   flex: 1;
   min-width: 0;
   display: flex;
@@ -1167,12 +1169,11 @@ button:focus-visible {
   width: 100%;
   display: flex;
   justify-content: space-evenly;
-  align-items: flex-start;
-  padding: calc(2 * var(--u)) calc(2 * var(--u)) 0;
+  align-items: center;
+  padding: 0 calc(1 * var(--hu));
 }
 .house {
   position: relative;
-  width: calc(24 * var(--u));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1180,10 +1181,10 @@ button:focus-visible {
 .banner {
   position: relative;
   /* The art is 548x1277: rod and cord on top, fabric spans 15%-85% of the width, point and tassel at the bottom. */
-  width: calc(23 * var(--u));
+  width: calc(23 * var(--hu));
   aspect-ratio: 548 / 1277;
   color: var(--ink);
-  filter: drop-shadow(0 calc(0.6 * var(--u)) calc(0.8 * var(--u)) rgb(0 0 0 / 0.35));
+  filter: drop-shadow(0 calc(0.6 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.35));
 }
 .banner-art {
   position: absolute;
@@ -1202,7 +1203,7 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  text-shadow: 0 0 calc(0.6 * var(--u)) rgb(0 0 0 / 0.25);
+  text-shadow: 0 0 calc(0.6 * var(--hu)) rgb(0 0 0 / 0.25);
 }
 .house-rank {
   position: absolute;
@@ -1210,18 +1211,18 @@ button:focus-visible {
   left: 50%;
   transform: translateX(-50%);
   color: var(--ink);
-  font-size: calc(1.9 * var(--u));
+  font-size: calc(1.9 * var(--hu));
   font-weight: 700;
   opacity: 0.85;
 }
 .house-name {
-  margin: calc(0.2 * var(--u)) 0 0;
-  font-size: calc(3.2 * var(--u));
+  margin: calc(0.2 * var(--hu)) 0 0;
+  font-size: calc(3.2 * var(--hu));
   line-height: 1.05;
 }
 .house-motto {
-  margin-top: calc(0.3 * var(--u));
-  font-size: calc(1.25 * var(--u));
+  margin-top: calc(0.3 * var(--hu));
+  font-size: calc(1.25 * var(--hu));
   line-height: 1.15;
   font-style: italic;
   opacity: 0.9;
@@ -1231,41 +1232,176 @@ button:focus-visible {
   top: 70.5%;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(8.6 * var(--u));
-  height: calc(8.6 * var(--u));
+  width: calc(8.6 * var(--hu));
+  height: calc(8.6 * var(--hu));
   border-radius: 50%;
   background: rgb(255 255 255 / 0.22);
-  box-shadow: inset 0 0 0 calc(0.25 * var(--u)) rgb(212 170 80 / 0.9);
+  box-shadow: inset 0 0 0 calc(0.25 * var(--hu)) rgb(212 170 80 / 0.9);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 .house-points b {
-  font-size: calc(2.3 * var(--u));
+  font-size: calc(2.3 * var(--hu));
   line-height: 1;
 }
 .house-points span {
-  font-size: calc(1.3 * var(--u));
+  font-size: calc(1.3 * var(--hu));
   font-weight: 700;
 }
-/* The figure stands under its banner, in front of the tassel. */
+/* The figure stands beside its banner, on the left, feet level with the banner's point. */
+.house-pair {
+  display: flex;
+  align-items: flex-end;
+}
 .house-avatar {
   position: relative;
-  height: calc(25 * var(--u));
-  margin-top: calc(-8 * var(--u));
-  filter: drop-shadow(0 calc(0.8 * var(--u)) calc(0.8 * var(--u)) rgb(0 0 0 / 0.4));
+  z-index: 1;
+  height: calc(34 * var(--hu));
+  margin-right: calc(-4.5 * var(--hu));
+  margin-bottom: calc(4 * var(--hu));
+  filter: drop-shadow(0 calc(0.8 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.4));
   pointer-events: none;
 }
 .house .wood-btn {
-  margin-top: calc(1 * var(--u));
-  font-size: calc(2.2 * var(--u));
-  padding: calc(0.8 * var(--u)) calc(2.6 * var(--u));
-  border-radius: calc(1 * var(--u));
+  margin-top: calc(1 * var(--hu));
+  font-size: calc(2.2 * var(--hu));
+  padding: calc(0.8 * var(--hu)) calc(2.6 * var(--hu));
+  border-radius: calc(1 * var(--hu));
 }
 .house-mine .banner {
-  filter: drop-shadow(0 0 calc(1.6 * var(--u)) #ffd86b);
+  filter: drop-shadow(0 0 calc(1.6 * var(--hu)) #ffd86b);
+}
+@media (max-height: 520px) {
+  .houses {
+    --hu: calc(var(--u) * 1.4);
+  }
+  .houses-head p,
+  .houses .directory-note {
+    display: none;
+  }
+  .banners {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: calc(3 * var(--hu));
+    padding: 0 calc(4 * var(--hu));
+    scrollbar-width: none;
+  }
+  .house {
+    flex: none;
+    scroll-snap-align: center;
+  }
+  .house-motto {
+    font-size: max(9px, calc(1.25 * var(--hu)));
+  }
 }
 .houses .directory-note {
   color: #4a2307;
+}
+
+/* ---------- intro page (portrait-first) ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(14px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+  background: #fff;
+  color: var(--wood-dark);
+  text-align: center;
+  overflow: hidden;
+}
+.intro-top {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lang-switch {
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f3e6cf;
+  box-shadow: inset 0 0 0 2px #c99140;
+}
+.lang-switch button {
+  min-width: 56px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wood-mid);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-switch .lang-on {
+  background: var(--wood-mid);
+  color: var(--cream);
+}
+.intro .intro-sound {
+  width: 52px;
+  height: 52px;
+}
+.intro-title {
+  margin: 10px 0 0;
+  font-size: clamp(34px, 6vh, 56px);
+  line-height: 1;
+}
+.intro-tagline {
+  margin: 6px 0 0;
+  font-size: clamp(15px, 2.2vh, 20px);
+  font-weight: 600;
+  color: var(--wood-mid);
+}
+.intro-hero {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-top: 8px;
+}
+.intro-mascot {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.intro-caption {
+  position: absolute;
+  bottom: 30%;
+  left: 50%;
+  width: min(88%, 420px);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgb(255 243 214 / 0.94);
+  box-shadow: 0 0 0 2px #c99140, 0 6px 16px rgb(90 42 12 / 0.25);
+  font-size: clamp(16px, 2.4vh, 21px);
+  font-weight: 600;
+  animation: caption-in 0.3s ease-out;
+}
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+.intro .intro-continue {
+  margin-top: 14px;
+  min-width: min(100%, 320px);
+  padding: 14px 24px;
+  font-size: clamp(17px, 5vw, 22px);
+  white-space: nowrap;
+  border-radius: 14px;
 }

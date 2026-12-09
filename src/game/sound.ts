@@ -14,6 +14,13 @@ let enabled = (() => {
 let ctx: AudioContext | null = null;
 
 export const isSoundOn = () => enabled;
+
+// Whether the player has pressed a sound button this page load (browsers need that click before audio).
+let acknowledged = false;
+export const isSoundAcknowledged = () => acknowledged;
+export const acknowledgeSound = () => {
+  acknowledged = true;
+};
 export function setSoundOn(on: boolean) {
   enabled = on;
   try {
