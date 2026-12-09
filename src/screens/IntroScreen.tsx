@@ -4,42 +4,11 @@ import loopVideo from '../assets/game/mascot-loop.webm';
 import still from '../assets/game/mascot.webp';
 import { SpeakerIcon } from '../components/Icons';
 import { acknowledgeSound, setSoundOn } from '../game/sound';
+import { speak } from '../game/voice';
 import { setLang, useLang, type Lang } from '../i18n/lang';
 import { INTRO } from '../i18n/strings';
 
-/** Recorded voice-over files per language, one per line of INTRO.voiceOver. Empty = browser speech. */
-const voiceOverAudio: Record<Lang, string[]> = { en: [], ka: [] };
-
-const CAPTION_MS = 3800; // how long a line stays up when there's no voice to time it by
-
-function speak(text: string, lang: Lang, audio: string | undefined): { done: Promise<void>; stop: () => void } {
-  if (audio) {
-    const a = new Audio(audio);
-    const done = new Promise<void>((res) => {
-      a.onended = () => res();
-      a.onerror = () => res();
-    });
-    void a.play().catch(() => undefined);
-    return { done, stop: () => a.pause() };
-  }
-  const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
-  const voice = synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
-  if (!synth || !voice) {
-    let id = 0;
-    const done = new Promise<void>((res) => (id = window.setTimeout(res, CAPTION_MS)));
-    return { done, stop: () => window.clearTimeout(id) };
-  }
-  const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice;
-  u.lang = voice.lang;
-  u.rate = 0.95;
-  const done = new Promise<void>((res) => {
-    u.onend = () => res();
-    u.onerror = () => res();
-  });
-  synth.speak(u);
-  return { done, stop: () => synth.cancel() };
-}
+const CONTINUE_AFTER_MS = 4000;
 
 /** Phones: after Continue, go full screen and try to lock landscape (Android); iOS shows the rotate prompt. */
 async function goLandscape() {
@@ -62,6 +31,7 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
   const [videoFailed, setVideoFailed] = useState(false);
   const [line, setLine] = useState<number | null>(null);
   const [talking, setTalking] = useState(false);
+  const [canContinue, setCanContinue] = useState(false);
   const run = useRef(0);
   const stopCurrent = useRef<() => void>(() => undefined);
 
@@ -77,7 +47,7 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
     for (let i = 0; i < INTRO.voiceOver.length; i++) {
       if (run.current !== me) return;
       setLine(i);
-      const s = speak(INTRO.voiceOver[i][lang], lang, voiceOverAudio[lang][i]);
+      const s = speak(`intro-${i + 1}`, INTRO.voiceOver[i][lang], lang);
       stopCurrent.current = s.stop;
       await s.done;
     }
@@ -87,6 +57,11 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
   useEffect(() => () => {
     run.current++;
     stopCurrent.current();
+  }, []);
+  // the Continue button appears after 4 seconds
+  useEffect(() => {
+    const id = window.setTimeout(() => setCanContinue(true), CONTINUE_AFTER_MS);
+    return () => window.clearTimeout(id);
   }, []);
 
   // a language switch mid-speech restarts the voice-over in the new language
@@ -143,15 +118,19 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
             aria-label="Shota Rustaveli"
           />
         )}
-        {line !== null && (
-          <p className="intro-caption" key={`${lang}-${line}`} role="status">
-            {INTRO.voiceOver[line][lang]}
-          </p>
-        )}
+        <div className="intro-caption" role="status">
+          {INTRO.voiceOver.map((t, i) => (
+            <p key={i} className={talking && line === i ? 'intro-line-on' : undefined}>
+              {t[lang]}
+            </p>
+          ))}
+        </div>
       </div>
 
       <button
-        className="wood-btn wood-btn-primary intro-continue"
+        className={`wood-btn wood-btn-primary intro-continue${canContinue ? ' intro-continue-on' : ''}`}
+        disabled={!canContinue}
+        aria-hidden={!canContinue}
         onClick={() => {
           stop();
           void goLandscape();
