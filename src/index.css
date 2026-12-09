@@ -1179,78 +1179,82 @@ button:focus-visible {
 }
 .banner {
   position: relative;
-  width: calc(19 * var(--u));
-  height: calc(52 * var(--u));
-  background: linear-gradient(90deg, rgb(0 0 0 / 0.12), transparent 25%, rgb(255 255 255 / 0.12) 50%, transparent 75%, rgb(0 0 0 / 0.15)), var(--banner);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: calc(4 * var(--u));
+  /* The art is 548x1277: rod and cord on top, fabric spans 15%-85% of the width, point and tassel at the bottom. */
+  width: calc(23 * var(--u));
+  aspect-ratio: 548 / 1277;
   color: var(--ink);
   filter: drop-shadow(0 calc(0.6 * var(--u)) calc(0.8 * var(--u)) rgb(0 0 0 / 0.35));
 }
-.banner-rod {
+.banner-art {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(1.2 * var(--u));
-  background: linear-gradient(#e6e6e6, #8d8d8d);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Text sits on the plain fabric: rank between the top corner ornaments, name and points under the emblem. */
+.banner-title {
+  position: absolute;
+  top: 59.5%;
+  left: 21%;
+  right: 21%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-shadow: 0 0 calc(0.6 * var(--u)) rgb(0 0 0 / 0.25);
 }
 .house-rank {
-  font-size: calc(2 * var(--u));
+  position: absolute;
+  top: 18.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--ink);
+  font-size: calc(1.9 * var(--u));
   font-weight: 700;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 .house-name {
-  margin: calc(0.4 * var(--u)) 0 0;
-  font-size: calc(3.6 * var(--u));
-  text-decoration: underline;
-  text-underline-offset: calc(0.5 * var(--u));
+  margin: calc(0.2 * var(--u)) 0 0;
+  font-size: calc(3.2 * var(--u));
+  line-height: 1.05;
 }
 .house-motto {
-  font-size: calc(1.7 * var(--u));
+  margin-top: calc(0.3 * var(--u));
+  font-size: calc(1.25 * var(--u));
+  line-height: 1.15;
   font-style: italic;
-  opacity: 0.85;
-  text-align: center;
-  padding: 0 calc(1 * var(--u));
-}
-.house-watermark {
-  position: absolute;
-  top: calc(14 * var(--u));
-  writing-mode: vertical-rl;
-  font-size: calc(6 * var(--u));
-  font-weight: 700;
-  opacity: 0.13;
-  letter-spacing: calc(0.4 * var(--u));
+  opacity: 0.9;
 }
 .house-points {
-  margin-top: auto;
-  margin-bottom: calc(12 * var(--u));
-  width: calc(15 * var(--u));
-  height: calc(15 * var(--u));
+  position: absolute;
+  top: 70.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(8.6 * var(--u));
+  height: calc(8.6 * var(--u));
   border-radius: 50%;
   background: rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 0 0 calc(0.25 * var(--u)) rgb(212 170 80 / 0.9);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 .house-points b {
-  font-size: calc(4 * var(--u));
+  font-size: calc(2.3 * var(--u));
   line-height: 1;
 }
 .house-points span {
-  font-size: calc(2 * var(--u));
+  font-size: calc(1.3 * var(--u));
   font-weight: 700;
-  text-decoration: underline;
 }
+/* The figure stands under its banner, in front of the tassel. */
 .house-avatar {
-  width: calc(20 * var(--u));
-  margin-top: calc(-14 * var(--u));
-  margin-left: calc(-8 * var(--u));
-  filter: grayscale(1) brightness(1.15) contrast(1.1) drop-shadow(0 calc(1 * var(--u)) calc(1 * var(--u)) rgb(0 0 0 / 0.45));
+  position: relative;
+  height: calc(25 * var(--u));
+  margin-top: calc(-8 * var(--u));
+  filter: drop-shadow(0 calc(0.8 * var(--u)) calc(0.8 * var(--u)) rgb(0 0 0 / 0.4));
   pointer-events: none;
 }
 .house .wood-btn {
