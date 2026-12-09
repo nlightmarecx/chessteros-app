@@ -1274,27 +1274,40 @@ button:focus-visible {
   filter: drop-shadow(0 0 calc(1.6 * var(--hu)) #ffd86b);
 }
 @media (max-height: 520px) {
+  /* Phones in landscape: bigger banners, no header, all five fit side by side with the figures overlapping. */
   .houses {
-    --hu: calc(var(--u) * 1.4);
+    --hu: calc(var(--u) * 1.3);
   }
-  .houses-head p,
+  .houses-head,
   .houses .directory-note {
     display: none;
   }
   .banners {
-    justify-content: flex-start;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: calc(3 * var(--hu));
-    padding: 0 calc(4 * var(--hu));
-    scrollbar-width: none;
+    justify-content: space-evenly;
+    align-items: flex-start;
+    padding: calc(1 * var(--hu)) 0 0;
   }
-  .house {
-    flex: none;
-    scroll-snap-align: center;
+  .banner {
+    width: calc(21 * var(--hu));
+  }
+  .house-avatar {
+    height: calc(29 * var(--hu));
+    margin-right: calc(-6 * var(--hu));
+  }
+  /* the figure covers the left edge of the fabric, so the text moves right */
+  .banner-title {
+    left: 29%;
+    right: 14%;
+  }
+  .house-rank,
+  .house-points {
+    left: 57%;
+  }
+  .house-name {
+    font-size: calc(2.7 * var(--hu));
   }
   .house-motto {
-    font-size: max(9px, calc(1.25 * var(--hu)));
+    display: none;
   }
 }
 .houses .directory-note {
@@ -1404,4 +1417,13 @@ button:focus-visible {
   font-size: clamp(17px, 5vw, 22px);
   white-space: nowrap;
   border-radius: 14px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

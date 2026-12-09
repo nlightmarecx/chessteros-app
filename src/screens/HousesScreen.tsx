@@ -25,7 +25,7 @@ export function HousesScreen() {
   return (
     <main className="houses">
       <header className="houses-head">
-        <h1>House Cup</h1>
+        <h1 className="sr-only">House Cup</h1>
         <p>Every puzzle you solve and every game you win earns points for your house.</p>
       </header>
       <div className="banners">
