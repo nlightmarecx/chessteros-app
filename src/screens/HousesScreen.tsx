@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { HOUSES } from '../modes/houses';
-import { pieceImg } from '../assets/pieces';
 
 const KEY = 'chessteros.house';
 
@@ -34,21 +33,20 @@ export function HousesScreen() {
           const rank = ranked.indexOf(h) + 1;
           const isMine = mine === h.id;
           return (
-            <section key={h.id} className={`house${isMine ? ' house-mine' : ''}`} style={{ ['--banner' as string]: h.banner, ['--ink' as string]: h.text }}>
+            <section key={h.id} className={`house${isMine ? ' house-mine' : ''}`} style={{ ['--ink' as string]: h.text }}>
               <div className="banner">
-                <span className="banner-rod" aria-hidden />
+                <img className="banner-art" src={h.banner} alt="" draggable={false} />
                 <span className="house-rank">#{rank}</span>
-                <h2 className="house-name">{h.name}</h2>
-                <span className="house-motto">{h.motto}</span>
-                <span className="house-watermark" aria-hidden>
-                  {h.name.toUpperCase()}
-                </span>
+                <div className="banner-title">
+                  <h2 className="house-name">{h.name}</h2>
+                  <span className="house-motto">{h.motto}</span>
+                </div>
                 <div className="house-points">
                   <b>{h.points.toLocaleString('en-US')}</b>
                   <span>Points</span>
                 </div>
               </div>
-              <img className="house-avatar" src={pieceImg('b', h.piece)} alt={`${h.name} avatar`} draggable={false} />
+              <img className="house-avatar" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
               <button className={isMine ? 'wood-btn' : 'wood-btn wood-btn-primary'} onClick={() => join(h.id)} disabled={isMine}>
                 {isMine ? 'Your house' : 'Join'}
               </button>
@@ -56,7 +54,7 @@ export function HousesScreen() {
           );
         })}
       </div>
-      <p className="directory-note">Points are placeholders. House avatars are stand-ins until the bust artwork is ready.</p>
+      <p className="directory-note">Points are placeholders until there's a backend.</p>
     </main>
   );
 }
