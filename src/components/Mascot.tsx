@@ -39,7 +39,7 @@ export function Mascot({ says, voice }: { mood?: MascotMood; says: string; voice
     if (!says || !ready) return;
     setVisible(true);
     const id = window.setTimeout(() => setVisible(false), voice ? BUBBLE_MS + 2000 : BUBBLE_MS);
-    const speech = voice && isSoundOn() ? speak(voice, says, getLang()) : null;
+    const speech = voice && isSoundOn() ? speak(voice, says, getLang(), { once: true }) : null;
     return () => {
       window.clearTimeout(id);
       speech?.stop();
