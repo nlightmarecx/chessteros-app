@@ -39,8 +39,18 @@ function browserVoice(text: string, lang: Lang): Speech {
   return { done, stop: () => synth.cancel() };
 }
 
-/** Say line `key` (text `text`) in `lang`. If the recorded clip is missing, fall back to the browser voice. */
-export function speak(key: string, text: string, lang: Lang): Speech {
+/** Lines said with `once` this page load; they aren't said again. */
+const said = new Set<string>();
+
+/**
+ * Say line `key` (text `text`) in `lang`. If the recorded clip is missing, fall back to the browser voice.
+ * With `once`, a line already said this page load stays silent.
+ */
+export function speak(key: string, text: string, lang: Lang, opts: { once?: boolean } = {}): Speech {
+  if (opts.once) {
+    if (said.has(key)) return { done: Promise.resolve(), stop: () => undefined };
+    said.add(key);
+  }
   const clip = CLIPS[key]?.[lang];
   if (!clip) return browserVoice(text, lang);
   const a = new Audio(import.meta.env.BASE_URL + clip);

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-// The two languages the app speaks. The choice is remembered; the first visit follows the browser.
+// The two languages the app speaks. Georgian by default; the player's choice is remembered.
 export type Lang = 'en' | 'ka';
 
 const KEY = 'chessteros.lang';
@@ -11,7 +11,7 @@ let lang: Lang = (() => {
   } catch {
     /* ignore */
   }
-  return typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('ka') ? 'ka' : 'en';
+  return 'ka';
 })();
 const listeners = new Set<() => void>();
 

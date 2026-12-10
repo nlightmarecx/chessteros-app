@@ -1137,7 +1137,7 @@ button:focus-visible {
 /* ---------- houses ---------- */
 /* --hu sizes the banners and figures; phones in landscape get bigger ones and scroll sideways. */
 .houses {
-  --hu: var(--u);
+  --hu: calc(var(--u) * 1.1);
   flex: 1;
   min-width: 0;
   display: flex;
@@ -1184,7 +1184,6 @@ button:focus-visible {
   width: calc(23 * var(--hu));
   aspect-ratio: 548 / 1277;
   color: var(--ink);
-  filter: drop-shadow(0 calc(0.6 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.35));
 }
 .banner-art {
   position: absolute;
@@ -1192,9 +1191,19 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  filter: drop-shadow(0 calc(0.6 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.35));
+}
+/* the figure overlaps the banner; rank, name and points stay on top of it */
+.banner-title,
+.house-rank,
+.house-points {
+  z-index: 2;
 }
 /* Text sits on the plain fabric: rank between the top corner ornaments, name and points under the emblem. */
 .banner-title {
+  text-shadow:
+    0 0 calc(0.5 * var(--hu)) rgb(0 0 0 / 0.35),
+    0 0 calc(0.2 * var(--hu)) rgb(0 0 0 / 0.35);
   position: absolute;
   top: 59.5%;
   left: 21%;
@@ -1258,8 +1267,8 @@ button:focus-visible {
 .house-avatar {
   position: relative;
   z-index: 1;
-  height: calc(34 * var(--hu));
-  margin-right: calc(-4.5 * var(--hu));
+  height: calc(40 * var(--hu));
+  margin-right: calc(-8 * var(--hu));
   margin-bottom: calc(4 * var(--hu));
   filter: drop-shadow(0 calc(0.8 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.4));
   pointer-events: none;
@@ -1270,7 +1279,7 @@ button:focus-visible {
   padding: calc(0.8 * var(--hu)) calc(2.6 * var(--hu));
   border-radius: calc(1 * var(--hu));
 }
-.house-mine .banner {
+.house-mine .banner-art {
   filter: drop-shadow(0 0 calc(1.6 * var(--hu)) #ffd86b);
 }
 @media (max-height: 520px) {
@@ -1291,17 +1300,17 @@ button:focus-visible {
     width: calc(21 * var(--hu));
   }
   .house-avatar {
-    height: calc(29 * var(--hu));
-    margin-right: calc(-6 * var(--hu));
+    height: calc(35 * var(--hu));
+    margin-right: calc(-10 * var(--hu));
   }
   /* the figure covers the left edge of the fabric, so the text moves right */
   .banner-title {
-    left: 29%;
-    right: 14%;
+    left: 32%;
+    right: 12%;
   }
   .house-rank,
   .house-points {
-    left: 57%;
+    left: 60%;
   }
   .house-name {
     font-size: calc(2.7 * var(--hu));
@@ -1359,8 +1368,12 @@ button:focus-visible {
   color: var(--cream);
 }
 .intro .intro-sound {
-  width: 52px;
-  height: 52px;
+  width: 76px;
+  height: 76px;
+}
+.intro .intro-sound svg {
+  width: 58%;
+  height: 58%;
 }
 .intro-title {
   margin: 10px 0 0;
@@ -1388,30 +1401,6 @@ button:focus-visible {
   max-width: 100%;
   object-fit: contain;
   object-position: bottom;
-}
-.intro-caption {
-  position: absolute;
-  bottom: 30%;
-  left: 50%;
-  width: min(88%, 420px);
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 18px;
-  background: rgb(255 243 214 / 0.94);
-  box-shadow: 0 0 0 2px #c99140, 0 6px 16px rgb(90 42 12 / 0.25);
-  font-size: clamp(16px, 2.4vh, 21px);
-  font-weight: 600;
-}
-.intro-caption p {
-  margin: 0;
-  transition: color 0.2s;
-}
-.intro-caption p + p {
-  margin-top: 6px;
-}
-.intro-caption .intro-line-on {
-  color: #b3261e;
 }
 .intro .intro-continue {
   margin-top: 14px;

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import introVideo from '../assets/game/mascot-intro.webm';
-import loopVideo from '../assets/game/mascot-loop.webm';
 import still from '../assets/game/mascot.webp';
 import { SpeakerIcon } from '../components/Icons';
-import { acknowledgeSound, setSoundOn } from '../game/sound';
+import { acknowledgeSound, isSoundOn, setSoundOn } from '../game/sound';
 import { speak } from '../game/voice';
 import { setLang, useLang, type Lang } from '../i18n/lang';
-import { INTRO } from '../i18n/strings';
+import { FIRST_LESSON, INTRO } from '../i18n/strings';
 
 const CONTINUE_AFTER_MS = 4000;
 
@@ -27,9 +26,7 @@ async function goLandscape() {
  */
 export function IntroScreen({ onContinue }: { onContinue: () => void }) {
   const lang = useLang();
-  const [clip, setClip] = useState<'intro' | 'idle'>('intro');
   const [videoFailed, setVideoFailed] = useState(false);
-  const [line, setLine] = useState<number | null>(null);
   const [talking, setTalking] = useState(false);
   const [canContinue, setCanContinue] = useState(false);
   const run = useRef(0);
@@ -46,7 +43,6 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
     setTalking(true);
     for (let i = 0; i < INTRO.voiceOver.length; i++) {
       if (run.current !== me) return;
-      setLine(i);
       const s = speak(`intro-${i + 1}`, INTRO.voiceOver[i][lang], lang);
       stopCurrent.current = s.stop;
       await s.done;
@@ -107,24 +103,15 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
         ) : (
           <video
             className="intro-mascot"
-            src={clip === 'intro' ? introVideo : loopVideo}
+            src={introVideo}
             poster={still}
             autoPlay
             muted
             playsInline
-            loop={clip === 'idle'}
-            onEnded={() => setClip('idle')}
             onError={() => setVideoFailed(true)}
             aria-label="Shota Rustaveli"
           />
         )}
-        <div className="intro-caption" role="status">
-          {INTRO.voiceOver.map((t, i) => (
-            <p key={i} className={talking && line === i ? 'intro-line-on' : undefined}>
-              {t[lang]}
-            </p>
-          ))}
-        </div>
       </div>
 
       <button
@@ -133,6 +120,8 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
         aria-hidden={!canContinue}
         onClick={() => {
           stop();
+          // the first lesson's line starts right away (this click lets the browser play it)
+          if (isSoundOn()) speak('lesson-1', FIRST_LESSON[lang], lang, { once: true });
           void goLandscape();
           onContinue();
         }}
