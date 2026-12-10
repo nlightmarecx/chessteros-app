@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import introVideo from '../assets/game/mascot-intro.webm';
 import loopVideo from '../assets/game/mascot-loop.webm';
 import still from '../assets/game/mascot.webp';
+import { isSoundOn } from '../game/sound';
+import { speak } from '../game/voice';
+import { getLang } from '../i18n/lang';
 
 /** Kept so screens can describe the mood; the video mascot doesn't switch art per mood (yet). */
 export type MascotMood = 'happy' | 'thinking' | 'serious';
@@ -20,7 +23,7 @@ const pause = () => PAUSE_MIN_MS + Math.random() * (PAUSE_MAX_MS - PAUSE_MIN_MS)
  * Falls back to a still image if the browser can't play transparent WebM. The bubble overlays the
  * mascot's body and fades away by itself, so it never takes layout space.
  */
-export function Mascot({ says }: { mood?: MascotMood; says: string }) {
+export function Mascot({ says, voice }: { mood?: MascotMood; says: string; voice?: string }) {
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [clip, setClip] = useState<'intro' | 'idle'>(introSeen ? 'idle' : 'intro');
@@ -35,9 +38,13 @@ export function Mascot({ says }: { mood?: MascotMood; says: string }) {
   useEffect(() => {
     if (!says || !ready) return;
     setVisible(true);
-    const id = window.setTimeout(() => setVisible(false), BUBBLE_MS);
-    return () => window.clearTimeout(id);
-  }, [says, ready]);
+    const id = window.setTimeout(() => setVisible(false), voice ? BUBBLE_MS + 2000 : BUBBLE_MS);
+    const speech = voice && isSoundOn() ? speak(voice, says, getLang()) : null;
+    return () => {
+      window.clearTimeout(id);
+      speech?.stop();
+    };
+  }, [says, ready, voice]);
 
   useEffect(() => () => window.clearTimeout(restTimer.current), []);
 

@@ -38,18 +38,21 @@ export function LeftColumn({
   bottom,
   mood,
   says,
+  voice,
 }: {
   top: PlateProps;
   bottom: PlateProps;
   mood: MascotMood;
   says: string;
+  /** key of a recorded line in game/voice.ts, spoken when this message shows */
+  voice?: string;
 }) {
   return (
     <section className="left-col">
       <div className="sound-corner">
         <SoundToggle />
       </div>
-      <Mascot mood={mood} says={says} />
+      <Mascot mood={mood} says={says} voice={voice} />
       <Plate p={top} position="top" />
       <Plate p={bottom} position="bottom" />
     </section>

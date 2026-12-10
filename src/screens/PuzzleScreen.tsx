@@ -9,6 +9,8 @@ import { useMoveSounds, useNote } from '../game/hooks';
 import { play } from '../game/sound';
 import { applyResult, loadRating, type RatingState } from '../game/rating';
 import { fetchPuzzle, uciToMove, type LoadedPuzzle } from '../modes/lichess';
+import { FIRST_LESSON } from '../i18n/strings';
+import { useLang } from '../i18n/lang';
 import { LEVELS, loadPath, recordSolve, type PathProgress } from '../modes/levels';
 import { PuzzlePath } from '../components/PuzzlePath';
 import { SIDE_NAME } from '../assets/pieces';
@@ -17,8 +19,14 @@ type Status = 'loading' | 'intro' | 'solving' | 'wrong' | 'solved';
 
 const other = (c: Color): Color => (c === 'w' ? 'b' : 'w');
 
+/** Shota greets the first lesson once per page load. */
+let greeted = false;
+
 export function PuzzleScreen() {
   const game = useChessGame({ timeMs: null });
+  const lang = useLang();
+  const [greet] = useState(() => !greeted);
+  const [loads, setLoads] = useState(0); // puzzles loaded since the screen opened
   const [puzzle, setPuzzle] = useState<LoadedPuzzle | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [failed, setFailed] = useState(false); // already counted as a loss for rating
@@ -50,6 +58,8 @@ export function PuzzleScreen() {
     const p = await fetchPuzzle(LEVELS[level]);
     if (id !== loadId.current) return;
     setPuzzle(p);
+    setLoads((n) => n + 1);
+    greeted = true;
     setFailed(false);
     reset(p.startFen);
     if (p.lastMove) {
@@ -167,6 +177,12 @@ export function PuzzleScreen() {
   } else if (!game.isLive) says = `Reviewing move ${game.view} of ${game.moves.length}`;
   else if (step > 0) says = 'Good! Keep going.';
   else says = `Find the best move for ${SIDE_NAME[solver]}!`;
+  // the very first puzzle of the first lesson (mate in 1): Shota's welcome, spoken
+  let voice: string | undefined;
+  if (greet && loads === 1 && level === 0 && !failed && status === 'solving' && step === 0 && !note) {
+    says = FIRST_LESSON[lang];
+    voice = 'lesson-1';
+  }
 
   const turn = game.turn;
   const live = status === 'intro' || status === 'solving' || status === 'wrong';
@@ -189,6 +205,7 @@ export function PuzzleScreen() {
         }}
         mood={mood}
         says={says}
+        voice={voice}
       />
 
       <main className="board-col">
