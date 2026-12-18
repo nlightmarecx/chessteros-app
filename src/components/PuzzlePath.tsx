@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { GOAL, LEVELS, type PathProgress } from '../modes/levels';
 import mapImg from '../assets/game/puzzle-map.webp';
+import { pieceImg } from '../assets/pieces';
 
 // The map is one tall painting (Kakheti at the bottom, then Tbilisi, Svaneti and snowy Kazbegi at the top).
 // ROAD traces the centre of its painted road, bottom to top, as [x%, y%] of the image; levels are spread
@@ -29,12 +30,16 @@ export function PuzzlePath({
   progress,
   current,
   onSelect,
+  moves,
 }: {
   progress: PathProgress;
   current: number;
   onSelect: (level: number) => void;
+  /** the Moves tab's content (the move list of the current puzzle) */
+  moves: ReactNode;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = usePanelTab('puzzles', 'map');
   const n = LEVELS.length;
   const spots = useMemo(() => roadPositions(n), [n]);
 
@@ -47,11 +52,12 @@ export function PuzzlePath({
       box.scrollTo({ top: node.offsetTop - box.clientHeight / 2, behavior: 'smooth' });
     });
     return () => cancelAnimationFrame(id);
-  }, [current]);
+  }, [current, tab]);
 
   const level = LEVELS[current];
   return (
     <aside className="path-col" aria-label="Puzzle path">
+      <PanelTabs tab={tab} onTab={setTab} />
       <header className="path-head">
         <span className="path-level">Level {current}</span>
         <span className="path-title">{level.title}</span>
@@ -59,7 +65,8 @@ export function PuzzlePath({
           {Math.min(progress.solved[current], GOAL)}/{GOAL} solved
         </span>
       </header>
-      <div className="path-scroll" ref={scroller}>
+      {tab === 'moves' && <div className="moves-scroll">{moves}</div>}
+      <div className="path-scroll" ref={scroller} hidden={tab !== 'map'}>
         <div className="path-track" style={{ backgroundImage: `url(${mapImg})`, aspectRatio: `${MAP_ASPECT}` }}>
           {LEVELS.map((lv, i) => {
             const done = progress.solved[i] >= GOAL;
@@ -78,7 +85,13 @@ export function PuzzlePath({
                 aria-label={`Level ${i}: ${lv.title}${locked ? ', locked' : done ? ', completed' : ''}`}
               >
                 <span className="path-node-board" aria-hidden />
-                <span className="path-node-num">{locked ? '🔒' : done ? '★' : i}</span>
+                <span className="path-node-num">{locked ? '🔒' : i}</span>
+                {done && (
+                  <span className="path-node-tick" aria-hidden>
+                    ✓
+                  </span>
+                )}
+                {i === current && <img className="path-node-pawn" src={pieceImg('w', 'p')} alt="" draggable={false} />}
                 {!locked && !done && progress.solved[i] > 0 && (
                   <span className="path-node-count">
                     {progress.solved[i]}/{GOAL}
@@ -90,5 +103,42 @@ export function PuzzlePath({
         </div>
       </div>
     </aside>
+  );
+}
+
+export type PanelTab = 'map' | 'moves';
+
+/** Remembers the Map/Moves choice per mode. */
+export function usePanelTab(mode: string, initial: PanelTab) {
+  const key = `chessteros.panel.${mode}`;
+  const [tab, setTab] = useState<PanelTab>(() => {
+    try {
+      const v = localStorage.getItem(key);
+      if (v === 'map' || v === 'moves') return v;
+    } catch {
+      /* ignore */
+    }
+    return initial;
+  });
+  const choose = (t: PanelTab) => {
+    setTab(t);
+    try {
+      localStorage.setItem(key, t);
+    } catch {
+      /* ignore */
+    }
+  };
+  return [tab, choose] as const;
+}
+
+export function PanelTabs({ tab, onTab, labels = { map: 'Map', moves: 'Moves' } }: { tab: PanelTab; onTab: (t: PanelTab) => void; labels?: Record<PanelTab, string> }) {
+  return (
+    <div className="panel-tabs" role="tablist">
+      {(['map', 'moves'] as PanelTab[]).map((t) => (
+        <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'panel-tab panel-tab-on' : 'panel-tab'} onClick={() => onTab(t)}>
+          {labels[t]}
+        </button>
+      ))}
+    </div>
   );
 }

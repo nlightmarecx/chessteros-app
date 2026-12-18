@@ -23,13 +23,35 @@ export interface House {
   avatar: string;
   banner: string;
   points: number;
+  /** Placeholder member count, used by the sorting ceremony to keep houses a similar size. */
+  members: number;
 }
 
 /** In display order, left to right. Rank comes from points. */
 export const HOUSES: House[] = [
-  { id: 'saba', name: 'Saba', figure: 'Sulkhan-Saba Orbeliani', motto: 'Wisdom wins wars', text: '#13294b', avatar: sabaAvatar, banner: sabaBanner, points: 15990 },
-  { id: 'vakhushti', name: 'Vakhushti', figure: 'Vakhushti Bagrationi', motto: 'Map every move', text: '#fff3d6', avatar: vakhushtiAvatar, banner: vakhushtiBanner, points: 16820 },
-  { id: 'ilia', name: 'Ilia', figure: 'Ilia Chavchavadze', motto: 'The pen is mightier', text: '#8e1b1b', avatar: iliaAvatar, banner: iliaBanner, points: 17350 },
-  { id: 'vazha', name: 'Vazha', figure: 'Vazha-Pshavela', motto: 'Free as the eagle', text: '#fff3d6', avatar: vazhaAvatar, banner: vazhaBanner, points: 14780 },
-  { id: 'ekvtime', name: 'Ekvtime', figure: 'Ekvtime Takaishvili', motto: 'Guard the treasure', text: '#ffe7a3', avatar: ekvtimeAvatar, banner: ekvtimeBanner, points: 15410 },
+  { id: 'saba', name: 'Saba', figure: 'Sulkhan-Saba Orbeliani', motto: 'Wisdom wins wars', text: '#13294b', avatar: sabaAvatar, banner: sabaBanner, members: 212, points: 15990 },
+  { id: 'vakhushti', name: 'Vakhushti', figure: 'Vakhushti Bagrationi', motto: 'Map every move', text: '#fff3d6', avatar: vakhushtiAvatar, banner: vakhushtiBanner, members: 205, points: 16820 },
+  { id: 'ilia', name: 'Ilia', figure: 'Ilia Chavchavadze', motto: 'The pen is mightier', text: '#8e1b1b', avatar: iliaAvatar, banner: iliaBanner, members: 231, points: 17350 },
+  { id: 'vazha', name: 'Vazha', figure: 'Vazha-Pshavela', motto: 'Free as the eagle', text: '#fff3d6', avatar: vazhaAvatar, banner: vazhaBanner, members: 188, points: 14780 },
+  { id: 'ekvtime', name: 'Ekvtime', figure: 'Ekvtime Takaishvili', motto: 'Guard the treasure', text: '#ffe7a3', avatar: ekvtimeAvatar, banner: ekvtimeBanner, members: 196, points: 15410 },
 ];
+
+const MY_HOUSE_KEY = 'chessteros.house';
+
+/** The player's house, once sorted (null before the sorting ceremony). Permanent once set. */
+export function getMyHouse(): House | null {
+  try {
+    const id = localStorage.getItem(MY_HOUSE_KEY);
+    return HOUSES.find((h) => h.id === id) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function setMyHouse(id: string) {
+  try {
+    if (!localStorage.getItem(MY_HOUSE_KEY)) localStorage.setItem(MY_HOUSE_KEY, id);
+  } catch {
+    /* ignore */
+  }
+}
