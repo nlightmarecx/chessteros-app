@@ -14,6 +14,27 @@ import { useLang } from '../i18n/lang';
 import { LEVELS, loadPath, recordSolve, type PathProgress } from '../modes/levels';
 import { PuzzlePath } from '../components/PuzzlePath';
 import { SIDE_NAME } from '../assets/pieces';
+import { Dialog } from '../components/Dialog';
+import { MoveList, SideBanner, SideChip, XpToast } from '../components/GameBits';
+import { PlayerHud } from '../components/PlayerHud';
+import { getProgress, loseHeart, nextReward, recordPuzzleSolved, rewardFor, type Gain } from '../game/progress';
+
+// Puzzles the player missed, kept for practice when they run out of hearts.
+const MISSED_KEY = 'chessteros.missed';
+function loadMissed(): LoadedPuzzle[] {
+  try {
+    return JSON.parse(localStorage.getItem(MISSED_KEY) ?? '[]') as LoadedPuzzle[];
+  } catch {
+    return [];
+  }
+}
+function saveMissed(list: LoadedPuzzle[]) {
+  try {
+    localStorage.setItem(MISSED_KEY, JSON.stringify(list.slice(-20)));
+  } catch {
+    /* ignore */
+  }
+}
 
 type Status = 'loading' | 'intro' | 'solving' | 'wrong' | 'solved';
 
@@ -35,6 +56,11 @@ export function PuzzleScreen() {
   const [path, setPath] = useState<PathProgress>(loadPath);
   const [level, setLevel] = useState(() => loadPath().unlocked);
   const [hint, setHint] = useState<{ from: string; to?: string } | null>(null);
+  /** no hearts left: puzzles are practice (no rating, half XP, a solve wins a heart back) */
+  const [practice, setPractice] = useState(false);
+  const [gain, setGain] = useState<Gain | null>(null);
+  const [levelUp, setLevelUp] = useState<number | null>(null);
+  const [banner, setBanner] = useState(0); // bumps to replay the "You play …" banner
   const { note, say } = useNote();
   const busy = useRef(false);
   const timers = useRef<number[]>([]);
@@ -54,14 +80,19 @@ export function PuzzleScreen() {
     busy.current = true;
     setStatus('loading');
     setDelta(null);
+    setGain(null);
     const id = ++loadId.current;
-    const p = await fetchPuzzle(LEVELS[level]);
+    const out = getProgress().hearts <= 0;
+    setPractice(out);
+    const missed = out ? loadMissed() : [];
+    const p = missed.length ? missed[Math.floor(Math.random() * missed.length)] : await fetchPuzzle(LEVELS[level]);
     if (id !== loadId.current) return;
     setPuzzle(p);
     setLoads((n) => n + 1);
     greeted = true;
     setFailed(false);
     reset(p.startFen);
+    setBanner((b) => b + 1);
     if (p.lastMove) {
       setStatus('intro');
       later(() => {
@@ -81,7 +112,7 @@ export function PuzzleScreen() {
   }, [load]);
 
   const rate = (won: boolean) => {
-    if (!puzzle) return;
+    if (!puzzle || practice) return;
     const { next, delta: d } = applyResult(rating, puzzle.rating, won);
     setRating(next);
     setDelta(d);
@@ -105,15 +136,24 @@ export function PuzzleScreen() {
     if (uci === expected || mates) {
       if (mates || step + 1 >= puzzle.solution.length) {
         setStatus('solved');
+        let levelDone = false;
         if (!failed) {
           rate(true);
-          const { next, completed } = recordSolve(path, level);
-          setPath(next);
-          if (completed) {
-            say(level + 1 < LEVELS.length ? `Level ${level} complete! Level ${level + 1} unlocked.` : "You finished the whole path!", 4000);
-            if (level + 1 < LEVELS.length) later(() => setLevel(level + 1), 2500);
+          if (!practice) {
+            const { next, completed } = recordSolve(path, level);
+            setPath(next);
+            levelDone = completed;
+            if (completed) {
+              say(level + 1 < LEVELS.length ? `Level ${level} complete! Level ${level + 1} unlocked.` : 'You finished the whole path!', 4000);
+              if (level + 1 < LEVELS.length) later(() => setLevel(level + 1), 2500);
+            }
+          } else {
+            saveMissed(loadMissed().filter((x) => x.id !== puzzle.id));
           }
         }
+        const g = recordPuzzleSolved({ firstTry: !failed, puzzleRating: puzzle.rating, playerRating: rating.rating, levelDone, practice });
+        setGain(g);
+        if (g.levelAfter > g.levelBefore) later(() => setLevelUp(g.levelAfter), 1200);
         later(() => play('end'), 250);
         return;
       }
@@ -126,6 +166,10 @@ export function PuzzleScreen() {
       if (!failed) {
         setFailed(true);
         rate(false);
+        if (!practice) {
+          loseHeart();
+          saveMissed([...loadMissed().filter((x) => x.id !== puzzle.id), puzzle]);
+        }
       }
       setStatus('wrong');
       busy.current = true;
@@ -168,15 +212,22 @@ export function PuzzleScreen() {
     mood = 'thinking';
   } else if (status === 'intro') says = `Watch ${SIDE_NAME[other(solver)]}'s move…`;
   else if (status === 'wrong') {
-    says = `Not quite. Try again!${delta != null ? ` (${signed(delta)})` : ''}`;
+    const h = getProgress().hearts;
+    says = practice
+      ? 'Not quite. Try again!'
+      : `Not quite, that cost a heart. Try again!${h === 0 ? ' No hearts left: next up are practice puzzles.' : ''}`;
     mood = 'serious';
   } else if (status === 'solved') {
+    const power = delta != null ? ` Bot Power ${rating.rating} (${signed(delta)}).` : '';
+    const rated = puzzle ? ` Puzzle rated ${puzzle.rating}.` : '';
     says = failed
-      ? `That's the solution.${delta != null ? ` Rating ${signed(delta)}` : ''}`
-      : `Brilliant! Solved. Rating ${signed(delta ?? 0)}`;
+      ? `That's the solution.${rated}${power}`
+      : practice
+        ? `Solved! You won a heart back.${rated}`
+        : `Brilliant! Solved.${rated}${power}`;
   } else if (!game.isLive) says = `Reviewing move ${game.view} of ${game.moves.length}`;
   else if (step > 0) says = 'Good! Keep going.';
-  else says = `Find the best move for ${SIDE_NAME[solver]}!`;
+  else says = practice ? `Practice: find the best move for ${SIDE_NAME[solver]}. Solve it to win a heart back.` : `Find the best move for ${SIDE_NAME[solver]}!`;
   // the very first puzzle of the first lesson (mate in 1): Shota's welcome, spoken
   let voice: string | undefined;
   if (greet && loads === 1 && level === 0 && !failed && status === 'solving' && step === 0 && !note) {
@@ -189,19 +240,25 @@ export function PuzzleScreen() {
 
   return (
     <>
-      <PuzzlePath progress={path} current={level} onSelect={setLevel} />
+      <PuzzlePath
+        progress={path}
+        current={level}
+        onSelect={setLevel}
+        moves={<MoveList moves={game.moves} startsWithBlack={puzzle ? new Chess(puzzle.startFen).turn() === 'b' : false} view={game.view} />}
+      />
       <LeftColumn
         top={{
           color: other(solver),
-          name: puzzle?.source === 'lichess' ? 'Lichess puzzle' : 'Puzzle',
-          text: puzzle ? String(puzzle.rating) : '----',
+          name: 'Opponent',
+          body: <SideChip color={other(solver)} />,
           toMove: live && turn === other(solver),
         }}
         bottom={{
           color: solver,
-          name: 'Your rating',
-          text: String(rating.rating),
+          name: `You · ${SIDE_NAME[solver]}${practice ? ' · Practice' : ''}`,
+          body: <PlayerHud />,
           toMove: live && turn === solver,
+          you: true,
         }}
         mood={mood}
         says={says}
@@ -219,6 +276,8 @@ export function PuzzleScreen() {
           inCheck={game.inCheck}
           hint={hint}
         />
+        {puzzle && banner > 0 && status !== 'loading' && <SideBanner key={banner} color={solver} />}
+        {gain && status === 'solved' && <XpToast key={puzzle?.id} gain={gain} />}
       </main>
 
       <Controls
@@ -236,6 +295,35 @@ export function PuzzleScreen() {
         canNext={game.view < game.moves.length}
         canHint={status === 'solving' && game.isLive}
       />
+
+      {levelUp != null && (
+        <Dialog title={`Level ${levelUp}!`} actions={[{ label: 'Keep going', primary: true, onClick: () => setLevelUp(null) }]}>
+          <LevelUpBody level={levelUp} />
+        </Dialog>
+      )}
     </>
+  );
+}
+
+function LevelUpBody({ level }: { level: number }) {
+  const r = rewardFor(level);
+  const next = nextReward(level);
+  return (
+    <div className="levelup">
+      <div className="levelup-badge">{level}</div>
+      {r ? (
+        <p>
+          Unlocked: <b>{r.title}</b>. {r.detail}
+          <span className="levelup-soon">coming soon</span>
+        </p>
+      ) : (
+        <p>Your bot gets stronger with every puzzle you solve.</p>
+      )}
+      {next && (
+        <p className="levelup-next">
+          Next at level {next.level}: {next.title}
+        </p>
+      )}
+    </div>
   );
 }
