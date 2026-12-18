@@ -1,28 +1,27 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { GOAL, LEVELS, type PathProgress } from '../modes/levels';
+import mapImg from '../assets/game/puzzle-map.webp';
 
-const ROW = 13; // vertical distance between nodes, in --u
-const xOf = (i: number) => 50 + 28 * Math.sin(i * 1.1); // winding road, % of column width
+// The map is one tall painting (Kakheti at the bottom, then Tbilisi, Svaneti and snowy Kazbegi at the top).
+// ROAD traces the centre of its painted road, bottom to top, as [x%, y%] of the image; levels are spread
+// evenly along it, so they always sit on the road whatever the number of levels.
+const MAP_ASPECT = 925 / 5034;
+const ROAD: [number, number][] = [[51.88,96.25],[37.7,94.82],[34.77,92.43],[49.21,90.88],[64.09,89.45],[65.3,86.95],[50.45,85.52],[35.82,84.09],[37.36,81.7],[52.17,80.27],[66.5,78.72],[62.86,76.22],[47.63,74.79],[33.82,73.24],[39.24,70.74],[53.02,69.31],[65.52,67.28],[65.63,64.54],[51.07,63.11],[35.79,61.68],[37.12,59.3],[51.66,57.87],[66.27,56.32],[63.14,53.81],[47.77,52.38],[34.37,50.95],[37.83,48.45],[52.34,46.9],[64.25,44.87],[55.21,42.37],[41.09,40.7],[30.12,38.56],[33.09,35.7],[46.6,33.91],[60.8,32.36],[71.44,30.1],[64.69,27.35],[50.94,25.69],[39.92,23.54],[47.98,21.04],[61.95,19.37],[72.35,16.98],[70.05,14.12],[56.6,12.34],[42.15,10.67],[32.07,8.4],[39.13,5.78],[53.06,3.87]];
 
-// Decorations for the map background (trees, rocks, volcanoes, ice), placed by a seeded generator so
-// they never move between renders, and kept clear of the road.
-function makeDecor(n: number) {
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const total = n * ROW + 8;
-  const road = Array.from({ length: n }, (_, i) => ({ x: xOf(i), y: (n - 1 - i) * ROW + ROW / 2 + 4 }));
-  const items: { icon: string; x: number; y: number; size: number }[] = [];
-  const icons = ['🌲', '🌲', '🌳', '🌲', '🪨', '🍄', '🌿'];
-  for (let k = 0; k < 90; k++) {
-    const x = 4 + rnd() * 92;
-    const y = 2 + rnd() * (total - 4);
-    const nearRoad = road.some((r) => Math.abs(r.x - x) < 22 && Math.abs(r.y - y) < ROW * 0.85);
-    if (nearRoad) continue;
-    const zone = y / total; // 0 = top (hard), 1 = bottom (easy)
-    const icon = zone < 0.28 && x < 30 ? '🌋' : zone < 0.5 && x > 72 ? '🧊' : icons[Math.floor(rnd() * icons.length)];
-    items.push({ icon, x, y, size: icon === '🌋' || icon === '🧊' ? 5.5 : 2.6 + rnd() * 1.8 });
+function roadPositions(n: number): [number, number][] {
+  const len = [0];
+  for (let i = 1; i < ROAD.length; i++) {
+    // y is scaled by the aspect so distances are measured in real proportions
+    len.push(len[i - 1] + Math.hypot(ROAD[i][0] - ROAD[i - 1][0], (ROAD[i][1] - ROAD[i - 1][1]) / MAP_ASPECT));
   }
-  return items;
+  const total = len[len.length - 1];
+  return Array.from({ length: n }, (_, k) => {
+    const t = n === 1 ? 0 : (total * k) / (n - 1);
+    let i = 1;
+    while (i < len.length - 1 && len[i] < t) i++;
+    const f = (t - len[i - 1]) / (len[i] - len[i - 1] || 1);
+    return [ROAD[i - 1][0] + (ROAD[i][0] - ROAD[i - 1][0]) * f, ROAD[i - 1][1] + (ROAD[i][1] - ROAD[i - 1][1]) * f];
+  });
 }
 
 /** Duolingo-style road: level 0 at the bottom, harder levels further up. */
@@ -37,8 +36,7 @@ export function PuzzlePath({
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const n = LEVELS.length;
-  const decor = useMemo(() => makeDecor(LEVELS.length), []);
-  const yOf = (i: number) => (n - 1 - i) * ROW + ROW / 2 + 4; // in --u from the top
+  const spots = useMemo(() => roadPositions(n), [n]);
 
   // keep the current level in view
   useEffect(() => {
@@ -62,30 +60,7 @@ export function PuzzlePath({
         </span>
       </header>
       <div className="path-scroll" ref={scroller}>
-        <div className="path-track" style={{ height: `calc(${n * ROW + 8} * var(--u))` }}>
-          {decor.map((d, i) => (
-            <span key={i} className="map-decor" style={{ left: `${d.x}%`, top: `calc(${d.y} * var(--u))`, fontSize: `calc(${d.size} * var(--u))` }} aria-hidden>
-              {d.icon}
-            </span>
-          ))}
-          <svg className="path-road" viewBox={`0 0 100 ${n * ROW + 8}`} preserveAspectRatio="none" aria-hidden>
-            <polyline
-              points={LEVELS.map((_, i) => `${xOf(i)},${yOf(i)}`).join(' ')}
-              fill="none"
-              stroke="#e9cf9a"
-              strokeWidth="5"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <polyline
-              points={LEVELS.map((_, i) => `${xOf(i)},${yOf(i)}`).join(' ')}
-              fill="none"
-              stroke="#8a5a2b"
-              strokeWidth="2"
-              strokeDasharray="2 6"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
+        <div className="path-track" style={{ backgroundImage: `url(${mapImg})`, aspectRatio: `${MAP_ASPECT}` }}>
           {LEVELS.map((lv, i) => {
             const done = progress.solved[i] >= GOAL;
             const locked = i > progress.unlocked;
@@ -96,7 +71,7 @@ export function PuzzlePath({
               <button
                 key={i}
                 className={cls}
-                style={{ left: `${xOf(i)}%`, top: `calc(${yOf(i)} * var(--u))` }}
+                style={{ left: `${spots[i][0]}%`, top: `${spots[i][1]}%` }}
                 disabled={locked}
                 onClick={() => onSelect(i)}
                 title={`Level ${i}: ${lv.title}${locked ? ' (locked)' : ''}`}
