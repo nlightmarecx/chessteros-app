@@ -23,9 +23,19 @@ const pause = () => PAUSE_MIN_MS + Math.random() * (PAUSE_MAX_MS - PAUSE_MIN_MS)
  * Falls back to a still image if the browser can't play transparent WebM. The bubble overlays the
  * mascot's body and fades away by itself, so it never takes layout space.
  */
+/**
+ * Safari and every iPhone/iPad browser (all WebKit) play VP9 WebM but drop its alpha channel,
+ * which shows the clip on an off-white box. Those get the transparent still image instead.
+ */
+export const NO_ALPHA_VIDEO =
+  typeof navigator !== 'undefined' &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+    (/Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android|Firefox|FxiOS/.test(navigator.userAgent)));
+
 export function Mascot({ says, voice }: { mood?: MascotMood; says: string; voice?: string }) {
   const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(NO_ALPHA_VIDEO);
   const [clip, setClip] = useState<'intro' | 'idle'>(introSeen ? 'idle' : 'intro');
   const [bookOpen, setBookOpen] = useState(introSeen);
   const [visible, setVisible] = useState(false);

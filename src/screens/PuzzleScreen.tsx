@@ -53,6 +53,7 @@ export function PuzzleScreen() {
   const [failed, setFailed] = useState(false); // already counted as a loss for rating
   const [rating, setRating] = useState<RatingState>(loadRating);
   const [delta, setDelta] = useState<number | null>(null);
+  const [mark, setMark] = useState<{ square: string; kind: 'ok' | 'bad' } | null>(null);
   const [path, setPath] = useState<PathProgress>(loadPath);
   const [level, setLevel] = useState(() => loadPath().unlocked);
   const [hint, setHint] = useState<{ from: string; to?: string } | null>(null);
@@ -76,6 +77,7 @@ export function PuzzleScreen() {
 
   const { reset, move } = game;
   const load = useCallback(async () => {
+    setMark(null);
     timers.current.forEach(clearTimeout);
     busy.current = true;
     setStatus('loading');
@@ -128,12 +130,14 @@ export function PuzzleScreen() {
 
   const handleMove = (input: MoveInput) => {
     if (busy.current || !puzzle || status !== 'solving') return;
+    setMark(null);
     const expected = puzzle.solution[step];
     const uci = input.from + input.to + (input.promotion ?? '');
     const m = game.move(input);
     if (!m) return play('error');
     const mates = m.san.includes('#');
     if (uci === expected || mates) {
+      setMark({ square: m.to, kind: 'ok' });
       if (mates || step + 1 >= puzzle.solution.length) {
         setStatus('solved');
         let levelDone = false;
@@ -172,8 +176,10 @@ export function PuzzleScreen() {
         }
       }
       setStatus('wrong');
+      setMark({ square: m.to, kind: 'bad' });
       busy.current = true;
       later(() => {
+        setMark(null);
         game.undoLast();
         setStatus('solving');
         busy.current = false;
@@ -261,6 +267,7 @@ export function PuzzleScreen() {
           lastMove={game.lastMove}
           inCheck={game.inCheck}
           hint={hint}
+          mark={mark}
         />
         {puzzle && banner > 0 && status !== 'loading' && <SideBanner key={banner} color={solver} />}
         {gain && status === 'solved' && <XpToast key={puzzle?.id} gain={gain} />}
@@ -303,7 +310,7 @@ function LevelUpBody({ level }: { level: number }) {
           <span className="levelup-soon">coming soon</span>
         </p>
       ) : (
-        <p>Your bot gets stronger with every puzzle you solve.</p>
+        <p>Your Hero gets stronger with every puzzle you solve.</p>
       )}
       {next && (
         <p className="levelup-next">

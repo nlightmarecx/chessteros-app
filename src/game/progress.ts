@@ -253,3 +253,13 @@ export function recordDuel(outcome: 'win' | 'draw' | 'loss'): Gain {
   commit(p);
   return { xp, lines, levelBefore: before, levelAfter: levelFromXp(p.xp).level };
 }
+
+/** A "find the best move" stop in a Duel, answered right. */
+export const CHALLENGE_XP = 30;
+export function recordChallenge(): Gain {
+  const p = settle(state);
+  const before = levelFromXp(p.xp).level;
+  const next = addXp(p, CHALLENGE_XP);
+  commit(next);
+  return { xp: CHALLENGE_XP, lines: ['Best move found'], levelBefore: before, levelAfter: levelFromXp(next.xp).level };
+}

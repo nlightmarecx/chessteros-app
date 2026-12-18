@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { HOUSES, getMyHouse, setMyHouse, type House } from '../modes/houses';
 import { SORT_QUESTIONS, sortIntoHouse } from '../modes/sorting';
 import { thisMonth, useProgress } from '../game/progress';
+import valley from '../assets/houses/podium/valley.webp';
 
 const MONTH = new Date().toLocaleString('en-US', { month: 'long' });
 
@@ -15,49 +16,51 @@ export function HousesScreen() {
 
   const points = (h: House) => h.points + (h.id === mine.id ? myPoints : 0);
   const ranked = [...HOUSES].sort((a, b) => points(b) - points(a));
+  const leader = ranked[0];
 
   return (
-    <main className="houses">
-      <header className="houses-head">
+    <main className="houses cup" style={{ backgroundImage: `url(${valley})` }}>
+      <header className="cup-head">
         <h1 className="sr-only">House Cup</h1>
         <p>
-          {MONTH} House Cup. Every puzzle and every Duel earns XP for you and points for your house.
+          <b>{MONTH} House Cup.</b> Every puzzle and every Duel earns points for your house. You: <b>+{myPoints.toLocaleString('en-US')}</b> for{' '}
+          {mine.name}
         </p>
       </header>
-      <div className="banners">
+      <div className="cup-row">
         {HOUSES.map((h) => {
-          const rank = ranked.indexOf(h) + 1;
           const isMine = mine.id === h.id;
+          const isLeader = h.id === leader.id;
           return (
-            <section key={h.id} className={`house${isMine ? ' house-mine' : ''}`} style={{ ['--ink' as string]: h.text }}>
-              <div className="house-pair">
-                <img className="house-avatar" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
-                <div className="banner">
-                  <img className="banner-art" src={h.banner} alt="" draggable={false} />
-                  <span className="house-rank">#{rank}</span>
-                  <div className="banner-title">
-                    <h2 className="house-name">{h.name}</h2>
-                    <span className="house-motto">{h.motto}</span>
+            <section
+              key={h.id}
+              className={`cup-house${isLeader ? ' cup-leader' : ''}${isMine ? ' cup-mine' : ''}`}
+              style={{ ['--ink' as string]: h.text, ['--cloth' as string]: h.cloth }}
+            >
+              <div className="cup-pair">
+                <div className="cup-banner">
+                  <div className="cup-title">
+                    {isLeader && (
+                      <span className="cup-lead">
+                        <span className="spark">✦</span> Leader <span className="spark">✦</span>
+                      </span>
+                    )}
+                    <h2 className="cup-name">House {h.name}</h2>
+                    <span className="cup-points">{points(h).toLocaleString('en-US')} points</span>
                   </div>
-                  <div className="house-points">
-                    <b>{points(h).toLocaleString('en-US')}</b>
-                    <span>Points</span>
-                  </div>
+                  <img className="cup-banner-art" src={h.banner} alt="" draggable={false} />
                 </div>
+                <img className="cup-figure" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
               </div>
-              {isMine ? (
-                <div className="house-you">
-                  <b>Your house</b>
-                  <span>You: +{myPoints.toLocaleString('en-US')} this month</span>
-                </div>
-              ) : (
-                <div className="house-you house-you-empty" aria-hidden="true" />
-              )}
+              <div className="cup-you" aria-hidden={!isMine}>
+                <span className="cup-you-label">Your House</span>
+                <span className="cup-you-bar">House {h.name}</span>
+              </div>
             </section>
           );
         })}
       </div>
-      <p className="directory-note">Other houses' points are placeholders until there's a backend.</p>
+      <p className="directory-note cup-note">Other houses' points are placeholders until there's a backend.</p>
     </main>
   );
 }
@@ -81,7 +84,7 @@ function SortingCeremony({ onSorted }: { onSorted: (h: House) => void }) {
 
   if (result)
     return (
-      <main className="houses sorting">
+      <main className="houses sorting sorting-bg" style={{ backgroundImage: `url(${valley})` }}>
         <div className="sorting-reveal" style={{ ['--ink' as string]: result.text }}>
           <img className="sorting-figure" src={result.avatar} alt={result.figure} draggable={false} />
           <div className="sorting-card">
@@ -89,7 +92,7 @@ function SortingCeremony({ onSorted }: { onSorted: (h: House) => void }) {
             <h1 className="sorting-house">House {result.name}</h1>
             <p className="sorting-motto">“{result.motto}”</p>
             <p>
-              Named after {result.figure}. Every puzzle you solve and every Duel your bot plays now earns points for {result.name}. This is
+              Named after {result.figure}. Every puzzle you solve and every Duel your Hero plays now earns points for {result.name}. This is
               your house for good.
             </p>
             <button className="wood-btn wood-btn-primary" onClick={() => onSorted(result)}>
@@ -102,7 +105,7 @@ function SortingCeremony({ onSorted }: { onSorted: (h: House) => void }) {
 
   if (step < 0)
     return (
-      <main className="houses sorting">
+      <main className="houses sorting sorting-bg" style={{ backgroundImage: `url(${valley})` }}>
         <div className="sorting-figures" aria-hidden="true">
           {HOUSES.map((h) => (
             <img key={h.id} src={h.avatar} alt="" draggable={false} />
@@ -121,7 +124,7 @@ function SortingCeremony({ onSorted }: { onSorted: (h: House) => void }) {
 
   const q = SORT_QUESTIONS[step];
   return (
-    <main className="houses sorting">
+    <main className="houses sorting sorting-bg" style={{ backgroundImage: `url(${valley})` }}>
       <div className="sorting-card sorting-q">
         <p className="sorting-kicker">
           Question {step + 1} of {SORT_QUESTIONS.length}

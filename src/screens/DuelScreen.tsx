@@ -8,13 +8,13 @@ import type { MascotMood } from '../components/Mascot';
 import { MoveList, SideBanner, SideChip, XpToast } from '../components/GameBits';
 import { PlayerHud } from '../components/PlayerHud';
 import { PanelTabs, usePanelTab } from '../components/PuzzlePath';
-import { useChessGame, type GameResult } from '../game/useChessGame';
+import { useChessGame, type GameResult, type MoveInput } from '../game/useChessGame';
 import { useMoveSounds } from '../game/hooks';
 import { play } from '../game/sound';
 import { askEngine } from '../engine/client';
 import { evaluate } from '../engine/engine';
 import { loadRating } from '../game/rating';
-import { duelsLeft, recordDuel, RATED_DUELS_PER_DAY, useProgress, type Gain } from '../game/progress';
+import { duelsLeft, recordChallenge, recordDuel, RATED_DUELS_PER_DAY, useProgress, type Gain } from '../game/progress';
 import { GOAL, LEVELS, loadPath } from '../modes/levels';
 import { getMyHouse } from '../modes/houses';
 import { SIDE_NAME } from '../assets/pieces';
@@ -69,6 +69,46 @@ interface Match {
 
 type Phase = 'ready' | 'playing' | 'over';
 
+const PREMOVE_KEY = 'chessteros.duel.premoveSec';
+const MAX_PREMOVE_SEC = 10;
+const COMMANDS_PER_GAME = 3;
+/** Hero plies at which the game stops for a "find the best move" challenge. A game that ends
+ *  before the last window (a short game) only gets the first two. */
+const CHALLENGE_WINDOWS: [number, number][] = [
+  [12, 20],
+  [30, 44],
+  [56, 76],
+];
+const rand = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
+type EngineMove = { from: string; to: string; promotion?: string };
+
+function loadPremoveSec() {
+  try {
+    const n = Number(localStorage.getItem(PREMOVE_KEY));
+    return localStorage.getItem(PREMOVE_KEY) == null || Number.isNaN(n) ? 3 : Math.max(0, Math.min(MAX_PREMOVE_SEC, n));
+  } catch {
+    return 3;
+  }
+}
+
+/** The Hero's chosen move, shown for a few seconds so the player can command a different one. */
+interface Plan {
+  fen: string;
+  move: EngineMove;
+  san: string;
+  endsAt: number;
+  /** ms left, kept while paused */
+  remaining: number;
+}
+
+interface Challenge {
+  fen: string;
+  best: EngineMove;
+  bestSan: string;
+  bestScore: number;
+  answered: boolean;
+}
+
 export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   const game = useChessGame({ timeMs: null });
   const progress = useProgress();
@@ -81,12 +121,31 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   const [gain, setGain] = useState<Gain | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [banner, setBanner] = useState(0);
+  const [premoveSec, setPremoveSec] = useState(loadPremoveSec);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [commands, setCommands] = useState(COMMANDS_PER_GAME);
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [challengeTargets, setChallengeTargets] = useState<number[]>([]);
+  const [challengeScore, setChallengeScore] = useState({ asked: 0, right: 0, xp: 0 });
+  const [mark, setMark] = useState<{ square: string; kind: 'ok' | 'bad' } | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const power = loadRating().rating;
   const left = duelsLeft(progress);
   const skills = skillLevels();
   const recorded = useRef(false);
 
   useMoveSounds(fast ? [] : game.moves);
+
+  const changePremove = (d: number) => {
+    const v = Math.max(0, Math.min(MAX_PREMOVE_SEC, premoveSec + d));
+    setPremoveSec(v);
+    try {
+      localStorage.setItem(PREMOVE_KEY, String(v));
+    } catch {
+      /* ignore */
+    }
+  };
 
   const findMatch = useCallback(() => {
     if (phase === 'playing') return;
@@ -102,45 +161,153 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
     setGain(null);
     setFast(false);
     setPaused(false);
+    setPlan(null);
+    setChallenge(null);
+    setMark(null);
+    setNote(null);
+    setCommands(COMMANDS_PER_GAME);
+    setChallengeTargets(CHALLENGE_WINDOWS.map(([a, b]) => rand(a, b)));
+    setChallengeScore({ asked: 0, right: 0, xp: 0 });
     setShowResult(false);
     recorded.current = false;
     setBanner((b) => b + 1);
     setPhase('playing');
   }, [phase, power, progress, game]);
 
-  // ---- the two bots play ----------------------------------------------------
-  const { move, liveFen, turn, result, moves, resign, agreeDraw } = game;
+  // ---- the two Heroes play ----------------------------------------------------
+  const { move, liveFen, turn, result, moves, resign, agreeDraw, undoLast } = game;
+  const heroTurn = !!match && turn === match.you;
+  const waiting = !!plan || !!challenge;
   useEffect(() => {
-    if (phase !== 'playing' || !match || result || paused) return;
+    if (phase !== 'playing' || !match || result || paused || waiting) return;
     if (moves.length >= MAX_PLIES) {
       // judge the position: a clear material edge wins, otherwise a draw
       const e = evaluate(new Chess(liveFen));
-      const forMover = e;
-      if (Math.abs(forMover) < 300) agreeDraw();
-      else resign(forMover > 0 ? (turn === 'w' ? 'b' : 'w') : turn);
+      if (Math.abs(e) < 300) agreeDraw();
+      else resign(e > 0 ? (turn === 'w' ? 'b' : 'w') : turn);
       return;
     }
     let cancelled = false;
-    const p = turn === match.you ? match.yourPower : match.rival.power;
-    const { depth, noise } = style(p);
     const started = performance.now();
+    // a challenge stop: the player finds the move instead of the Hero
+    if (heroTurn && !fast && challengeTargets.length > 0 && moves.length >= challengeTargets[0]) {
+      askEngine(liveFen, 3, 0).then((r) => {
+        if (cancelled || !r.move) return;
+        const bestSan = new Chess(liveFen).move(r.move).san;
+        setChallengeTargets((t) => t.slice(1));
+        setChallengeScore((c) => ({ ...c, asked: c.asked + 1 }));
+        setChallenge({ fen: liveFen, best: r.move, bestSan, bestScore: r.score, answered: false });
+        setBanner((b) => b + 1);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    const p = heroTurn ? match.yourPower : match.rival.power;
+    const { depth, noise } = style(p);
     askEngine(liveFen, depth, noise).then((r) => {
+      if (cancelled || !r.move) return;
+      const mv = r.move;
+      if (heroTurn && !fast && premoveSec > 0) {
+        // pre-move: show the plan and give the player time to command another move
+        const san = new Chess(liveFen).move(mv).san;
+        const ms = premoveSec * 1000;
+        setPlan({ fen: liveFen, move: mv, san, endsAt: Date.now() + ms, remaining: ms });
+        return;
+      }
       const wait = fast ? 0 : Math.max(0, (moves.length < 2 ? 1400 : STEP_MS) - (performance.now() - started));
       window.setTimeout(() => {
-        if (cancelled) return;
-        if (r.move) move(r.move);
+        if (!cancelled) move(mv);
       }, wait);
     });
     return () => {
       cancelled = true;
     };
-  }, [phase, match, result, paused, moves.length, liveFen, turn, fast, move, resign, agreeDraw]);
+  }, [phase, match, result, paused, waiting, heroTurn, challengeTargets, premoveSec, moves.length, liveFen, turn, fast, move, resign, agreeDraw]);
+
+  // the planned move plays when its countdown runs out (frozen while paused)
+  useEffect(() => {
+    if (!plan || paused) return;
+    const tick = window.setInterval(() => setNow(Date.now()), 100);
+    const id = window.setTimeout(() => {
+      setPlan(null);
+      if (liveFen === plan.fen) move(plan.move);
+    }, Math.max(0, plan.endsAt - Date.now()));
+    return () => {
+      clearTimeout(id);
+      clearInterval(tick);
+    };
+  }, [plan, paused, liveFen, move]);
+
+  const togglePause = () => {
+    if (!paused && plan) setPlan({ ...plan, remaining: Math.max(0, plan.endsAt - Date.now()) });
+    if (paused && plan) setPlan({ ...plan, endsAt: Date.now() + plan.remaining });
+    setPaused(!paused);
+  };
+
+  const flash = (text: string, ms = 2600) => {
+    setNote(text);
+    window.setTimeout(() => setNote((n) => (n === text ? null : n)), ms);
+  };
+
+  /** The player moves a piece: a command during a pre-move, or the answer to a challenge. */
+  const onPlayerMove = (input: MoveInput) => {
+    if (!match || paused) return;
+    if (challenge && !challenge.answered) {
+      const ch = challenge;
+      const after = new Chess(ch.fen);
+      let played;
+      try {
+        played = after.move(input);
+      } catch {
+        played = null;
+      }
+      if (!played) return play('error');
+      setChallenge({ ...ch, answered: true });
+      move(input);
+      const same = played.from === ch.best.from && played.to === ch.best.to;
+      const judge = same ? Promise.resolve(ch.bestScore) : askEngine(after.fen(), 2, 0).then((r) => -r.score);
+      judge.then((score) => {
+        const ok = same || score >= ch.bestScore - 60;
+        setMark({ square: played.to, kind: ok ? 'ok' : 'bad' });
+        if (ok) {
+          const xp = match.rated ? recordChallenge().xp : 0;
+          setChallengeScore((c) => ({ ...c, right: c.right + 1, xp: c.xp + xp }));
+          flash(xp ? `Great move! +${xp} XP` : 'Great move!');
+          window.setTimeout(() => {
+            setMark(null);
+            setChallenge(null);
+          }, 1200);
+        } else {
+          flash(`Not quite. The best move was ${ch.bestSan}.`, 3200);
+          window.setTimeout(() => {
+            undoLast();
+            move(ch.best);
+            setMark({ square: ch.best.to, kind: 'ok' });
+          }, 1100);
+          window.setTimeout(() => {
+            setMark(null);
+            setChallenge(null);
+          }, 2400);
+        }
+      });
+      return;
+    }
+    if (plan && commands > 0) {
+      const m = move(input);
+      if (!m) return play('error');
+      setPlan(null);
+      setCommands((c) => c - 1);
+      flash(`Command! Your Hero plays ${m.san}.`);
+    }
+  };
 
   // ---- result ---------------------------------------------------------------
   useEffect(() => {
     if (!result || !match || recorded.current) return;
     recorded.current = true;
     setPhase('over');
+    setPlan(null);
     play('end');
     const outcome = result.winner == null ? 'draw' : result.winner === match.you ? 'win' : 'loss';
     if (match.rated) setGain(recordDuel(outcome));
@@ -148,37 +315,48 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   }, [result, match]);
 
   // ---- mascot ---------------------------------------------------------------
+  const planLeft = plan ? Math.max(0, (paused ? plan.remaining : plan.endsAt - now) / 1000) : 0;
   let says: string;
   let mood: MascotMood = 'happy';
   if (phase === 'ready')
     says =
       left > 0
-        ? `Your bot is ready, Elo ${power}. Press Find match and watch it play!`
+        ? `Your Hero is ready, Elo ${power}. Press Find match and watch it play!`
         : `No rated Duels left today. You can still watch practice matches, or train on puzzles.`;
   else if (phase === 'playing' && match) {
-    says = paused ? 'Paused. Press Resume to keep watching.' : game.inCheck ? 'Check!' : `${turn === match.you ? 'Your bot' : match.rival.name} is thinking…`;
-    mood = turn === match.you ? 'thinking' : 'serious';
+    mood = heroTurn ? 'thinking' : 'serious';
+    if (note) says = note;
+    else if (paused) says = 'Paused. Press Resume to keep watching.';
+    else if (challenge) says = `Stop! Find the best move for ${SIDE_NAME[match.you]}.`;
+    else if (plan)
+      says =
+        commands > 0
+          ? `Your Hero wants ${plan.san}. Move a piece to command a different move (${commands} left).`
+          : `Your Hero plays ${plan.san}. No commands left this game.`;
+    else if (game.inCheck) says = 'Check!';
+    else says = `${heroTurn ? 'Your Hero' : `${match.rival.name}'s Hero`} is thinking…`;
   } else says = resultLine(result, match);
 
-  const plates = match ?? { you: 'w' as Color, rival: { name: 'Rival bot', power: 0 }, yourPower: power, rated: true };
+  const plates = match ?? { you: 'w' as Color, rival: { name: 'Rival', power: 0 }, yourPower: power, rated: true };
   const other: Color = plates.you === 'w' ? 'b' : 'w';
   const tipSkill = skills.filter((s) => s.train != null).sort((a, b) => a.solved / a.max - b.solved / b.max)[0];
+  const playerCanMove = phase === 'playing' && !paused && ((challenge && !challenge.answered) || (plan && commands > 0));
 
   return (
     <>
-      <aside className="path-col bot-col" aria-label="Your bot">
-        <PanelTabs tab={tab} onTab={setTab} labels={{ map: 'Your bot', moves: 'Notation' }} />
+      <aside className="path-col bot-col" aria-label="Your Hero">
+        <PanelTabs tab={tab} onTab={setTab} labels={{ map: 'Your Hero', moves: 'Notation' }} />
         {tab === 'map' ? (
           <div className="bot-card">
             <div className="bot-portrait" style={house ? { ['--house' as string]: house.text } : undefined}>
               {house ? <img src={house.avatar} alt={house.figure} draggable={false} /> : <span className="bot-portrait-empty">?</span>}
             </div>
-            <h2 className="bot-name">{house ? `${house.name}'s champion` : 'Your bot'}</h2>
+            <h2 className="bot-name">{house ? `${house.name}'s champion` : 'Your Hero'}</h2>
             <div className="bot-power">
               <span>Elo</span>
               <b>{power}</b>
             </div>
-            <p className="bot-hint">Solve puzzles to make your bot stronger.</p>
+            <p className="bot-hint">Solve puzzles to make your Hero stronger.</p>
             <ul className="bot-skills">
               {skills.map((s) => (
                 <li key={s.name}>
@@ -189,6 +367,28 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
                 </li>
               ))}
             </ul>
+            <div className="hero-setting">
+              <span>Pre-move wait</span>
+              <div className="stepper">
+                <button onClick={() => changePremove(-1)} disabled={premoveSec <= 0} aria-label="Shorter wait">
+                  −
+                </button>
+                <b>{premoveSec ? `${premoveSec}s` : 'Off'}</b>
+                <button onClick={() => changePremove(1)} disabled={premoveSec >= MAX_PREMOVE_SEC} aria-label="Longer wait">
+                  +
+                </button>
+              </div>
+            </div>
+            <div className="hero-setting">
+              <span>Commands</span>
+              <span className="commands" aria-label={`${commands} of ${COMMANDS_PER_GAME} commands left`}>
+                {Array.from({ length: COMMANDS_PER_GAME }, (_, i) => (
+                  <i key={i} className={i < commands ? 'command-on' : ''}>
+                    ⚡
+                  </i>
+                ))}
+              </span>
+            </div>
             <p className="bot-duels">
               Rated Duels today: <b>{left}</b> of {RATED_DUELS_PER_DAY} left
             </p>
@@ -206,14 +406,14 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
       <LeftColumn
         top={{
           color: other,
-          name: match ? `${match.rival.name}'s bot` : 'Rival bot',
+          name: match ? `${match.rival.name}'s Hero` : 'Rival Hero',
           body: <SideChip color={other} label={match ? `${SIDE_NAME[other]} · ${match.rival.power}` : SIDE_NAME[other]} />,
           toMove: phase === 'playing' && turn === other,
           ticking: false,
         }}
         bottom={{
           color: plates.you,
-          name: `Your bot · ${SIDE_NAME[plates.you]}`,
+          name: `Your Hero · ${SIDE_NAME[plates.you]}`,
           body: <PlayerHud showHearts={false} />,
           toMove: phase === 'playing' && turn === plates.you,
           you: true,
@@ -226,26 +426,45 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
         <Board
           fen={game.fen}
           orientation={plates.you}
-          movable={[]}
+          movable={playerCanMove && match ? [match.you] : []}
           legalTargets={game.legalTargets}
-          onMove={() => {}}
+          onMove={onPlayerMove}
           lastMove={game.lastMove}
           inCheck={game.inCheck}
+          hint={plan ? { from: plan.move.from, to: plan.move.to } : null}
+          mark={mark}
         />
-        {match && banner > 0 && <SideBanner key={banner} color={match.you} text={`Your bot plays ${SIDE_NAME[match.you]}`} />}
+        {match && banner > 0 && (
+          <SideBanner
+            key={banner}
+            color={match.you}
+            text={challenge ? 'Find the best move!' : `Your Hero plays ${SIDE_NAME[match.you]}`}
+          />
+        )}
+        {plan && (
+          <div className={`premove-pill${commands > 0 ? '' : ' premove-pill-locked'}`} role="status">
+            <span>
+              Hero plays <b>{plan.san}</b>
+            </span>
+            <span className="premove-time">{planLeft.toFixed(1)}s</span>
+            <i style={{ width: `${(100 * planLeft) / Math.max(1, premoveSec)}%` }} />
+          </div>
+        )}
         {gain && phase === 'over' && <XpToast gain={gain} />}
         {phase === 'playing' && (
           <div className="duel-btns">
-            <button className="wood-btn" onClick={() => setPaused((v) => !v)} disabled={fast} aria-pressed={paused}>
+            <button className="wood-btn" onClick={togglePause} disabled={fast} aria-pressed={paused}>
               {paused ? '▶ Resume' : '❚❚ Pause'}
             </button>
             <button
               className="wood-btn"
               onClick={() => {
                 setPaused(false);
+                setPlan(null);
+                setChallenge(null);
                 setFast(true);
               }}
-              disabled={fast}
+              disabled={fast || (!!challenge && !challenge.answered)}
             >
               {fast ? 'Skipping…' : 'Skip to the end'}
             </button>
@@ -270,7 +489,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
 
       {showResult && match && result && (
         <Dialog
-          title={result.winner == null ? 'Draw' : result.winner === match.you ? 'Your bot won!' : 'Your bot lost'}
+          title={result.winner == null ? 'Draw' : result.winner === match.you ? 'Your Hero won!' : 'Your Hero lost'}
           actions={[
             ...(result.winner !== match.you && tipSkill ? [{ label: 'Train on puzzles', primary: true, onClick: onTrain }] : []),
             { label: left > 0 ? 'Next match' : 'Practice match', primary: result.winner === match.you || !tipSkill, onClick: findMatch },
@@ -278,10 +497,19 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
           ]}
         >
           <p>{resultLine(result, match)}</p>
-          {gain ? <p className="duel-xp">+{gain.xp} XP for you and your house</p> : <p className="duel-xp">Practice match: no XP.</p>}
+          {challengeScore.asked > 0 && (
+            <p>
+              Best moves found: <b>{challengeScore.right}</b> of {challengeScore.asked}
+            </p>
+          )}
+          {gain ? (
+            <p className="duel-xp">+{gain.xp + challengeScore.xp} XP for you and your house</p>
+          ) : (
+            <p className="duel-xp">Practice match: no XP.</p>
+          )}
           {result.winner !== match.you && tipSkill && (
             <p className="duel-tip">
-              Tip: your bot's weakest skill is <b>{tipSkill.name}</b>. Solve {tipSkill.noun} puzzles to make it stronger.
+              Tip: your Hero's weakest skill is <b>{tipSkill.name}</b>. Solve {tipSkill.noun} puzzles to make it stronger.
             </p>
           )}
         </Dialog>
@@ -303,5 +531,5 @@ function resultLine(r: GameResult | null, m: Match | null) {
     timeout: 'on time',
   };
   if (r.winner == null) return `Draw ${how[r.reason]}.`;
-  return r.winner === m.you ? `Your bot beat ${m.rival.name} ${how[r.reason]}!` : `${m.rival.name} won ${how[r.reason]}.`;
+  return r.winner === m.you ? `Your Hero beat ${m.rival.name} ${how[r.reason]}!` : `${m.rival.name}'s Hero won ${how[r.reason]}.`;
 }
