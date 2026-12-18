@@ -32,10 +32,19 @@ export function HousesScreen() {
           const isMine = mine.id === h.id;
           const isLeader = h.id === leader.id;
           return (
-            <section key={h.id} className={`cup-house${isLeader ? ' cup-leader' : ''}${isMine ? ' cup-mine' : ''}`}>
+            <section
+              key={h.id}
+              className={`cup-house${isLeader ? ' cup-leader' : ''}${isMine ? ' cup-mine' : ''}`}
+              style={{ ['--ink' as string]: h.text, ['--cloth' as string]: h.cloth }}
+            >
               <div className="cup-pair">
                 <div className="cup-banner">
                   <div className="cup-title">
+                    {isLeader && (
+                      <span className="cup-lead">
+                        <span className="spark">✦</span> Leader <span className="spark">✦</span>
+                      </span>
+                    )}
                     <h2 className="cup-name">House {h.name}</h2>
                     <span className="cup-points">{points(h).toLocaleString('en-US')} points</span>
                   </div>
@@ -43,9 +52,10 @@ export function HousesScreen() {
                 </div>
                 <img className="cup-figure" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
               </div>
-              <span className="cup-you" aria-hidden={!isMine}>
-                ★ Your House
-              </span>
+              <div className="cup-you" aria-hidden={!isMine}>
+                <span className="cup-you-label">Your House</span>
+                <span className="cup-you-bar">House {h.name}</span>
+              </div>
             </section>
           );
         })}
