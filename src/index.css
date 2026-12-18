@@ -2232,3 +2232,261 @@ button:focus-visible {
 .path-node-locked .path-node-label {
   opacity: 0.7;
 }
+/* ✓ / ✕ badge on the top-right corner of a square after a puzzle move */
+.sq-mark {
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  z-index: 6;
+  width: 38%;
+  height: 38%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 900;
+  font-size: calc(2.6 * var(--u));
+  line-height: 1;
+  border: calc(0.35 * var(--u)) solid #fff;
+  box-shadow: 0 calc(0.3 * var(--u)) calc(0.6 * var(--u)) rgb(0 0 0 / 0.4);
+  pointer-events: none;
+  animation: mark-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sq-mark-ok {
+  background: #2fa63a;
+}
+.sq-mark-bad {
+  background: #d93a3a;
+}
+@keyframes mark-pop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+/* Duel: Hero settings in the side card */
+.hero-setting {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: calc(1.8 * var(--u));
+  font-weight: 600;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: calc(0.8 * var(--u));
+}
+.stepper b {
+  min-width: calc(4.6 * var(--u));
+  text-align: center;
+}
+.stepper button {
+  width: calc(3.6 * var(--u));
+  height: calc(3.6 * var(--u));
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(#b8692a, #8a4b1c);
+  color: #fff3d6;
+  font: inherit;
+  font-weight: 700;
+  font-size: calc(2.2 * var(--u));
+  line-height: 1;
+  box-shadow: inset 0 0 0 2px #f0c070;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  opacity: 0.4;
+}
+.commands i {
+  font-style: normal;
+  font-size: calc(2.4 * var(--u));
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.commands i.command-on {
+  filter: none;
+  opacity: 1;
+}
+/* the Hero's planned move and its countdown */
+.premove-pill {
+  position: absolute;
+  top: calc(2 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: calc(1.6 * var(--u));
+  padding: calc(0.8 * var(--u)) calc(2.2 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: rgb(30 14 2 / 0.82);
+  border: calc(0.4 * var(--u)) solid #ffd86b;
+  color: #fff3d6;
+  font-size: calc(2.2 * var(--u));
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+.premove-pill b {
+  color: #ffd86b;
+}
+.premove-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.premove-pill i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: calc(0.5 * var(--u));
+  background: #ffd86b;
+}
+.premove-pill-locked {
+  border-color: #9a8a70;
+}
+/* ---------- House Cup podium: figures on stone pedestals in a Georgian valley ---------- */
+.podium {
+  position: relative;
+  background-size: cover;
+  background-position: center 30%;
+  --pw: calc(13.5 * var(--hu));
+  --tile: calc(var(--pw) * 73 / 300);
+}
+.podium-head {
+  position: absolute;
+  top: calc(1.4 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: 90%;
+  padding: calc(0.6 * var(--u)) calc(2.4 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: rgb(40 18 3 / 0.55);
+  color: #fff3d6;
+  text-align: center;
+  font-size: calc(2 * var(--u));
+}
+.podium-head p {
+  margin: 0;
+}
+.podium-head b {
+  color: #ffd86b;
+}
+.podium-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: calc(2.2 * var(--hu));
+}
+.podium-slot {
+  position: relative;
+  width: var(--pw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.podium-figure {
+  position: relative;
+  z-index: 2;
+  height: calc(30 * var(--hu));
+  /* feet stand on the top slab, not on its front edge */
+  margin-bottom: calc(var(--pw) * -0.2);
+  filter: drop-shadow(0 calc(0.6 * var(--hu)) calc(0.5 * var(--hu)) rgb(0 0 0 / 0.45));
+  pointer-events: none;
+}
+.podium-rank-1 .podium-figure {
+  height: calc(33 * var(--hu));
+  filter: drop-shadow(0 0 calc(2 * var(--hu)) #ffd86b) drop-shadow(0 calc(0.6 * var(--hu)) calc(0.5 * var(--hu)) rgb(0 0 0 / 0.45));
+}
+.pedestal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 calc(0.8 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.35));
+}
+.pedestal img {
+  display: block;
+  width: 100%;
+}
+.ped-mid {
+  margin: -1px 0;
+  background-size: 100% var(--tile);
+  background-repeat: repeat-y;
+}
+/* a cloth plaque in the house colour on the pedestal's column */
+.plaque {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--pw) * 0.62);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(var(--pw) * 0.66);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(0.5 * var(--hu)) 0 calc(0.7 * var(--hu));
+  border-radius: calc(0.6 * var(--hu));
+  background: var(--cloth);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 calc(0.25 * var(--hu)) #d9a640, 0 calc(0.3 * var(--hu)) calc(0.6 * var(--hu)) rgb(0 0 0 / 0.4);
+  line-height: 1.1;
+  text-align: center;
+}
+.plaque-rank {
+  font-weight: 700;
+  font-size: calc(1.7 * var(--hu));
+}
+.plaque-name {
+  margin: 0;
+  font-size: calc(2.2 * var(--hu));
+}
+.plaque-points {
+  font-size: calc(1.3 * var(--hu));
+}
+.plaque-points b {
+  font-size: calc(1.7 * var(--hu));
+}
+.podium-you {
+  position: absolute;
+  top: calc(100% + 0.5 * var(--hu));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: calc(0.3 * var(--hu)) calc(1.2 * var(--hu));
+  border-radius: calc(1 * var(--hu));
+  background: linear-gradient(#4aa23c, #2a6e25);
+  color: #fff3d6;
+  box-shadow: inset 0 0 0 2px #f0c070;
+  font-size: calc(1.5 * var(--hu));
+  font-weight: 700;
+  white-space: nowrap;
+}
+.podium-note {
+  position: absolute;
+  bottom: 0.4%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  color: #fff3d6 !important;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+  font-size: calc(1.4 * var(--u));
+}
+@media (max-height: 520px) {
+  .podium .podium-head {
+    display: block;
+    font-size: calc(1.8 * var(--u));
+  }
+  .podium-note {
+    display: none;
+  }
+}
+.sorting-bg {
+  background-size: cover;
+  background-position: center 30%;
+}

@@ -16,6 +16,8 @@ interface Props {
   lastMove?: { from: string; to: string } | null;
   inCheck?: boolean;
   hint?: { from: string; to?: string } | null;
+  /** a ✓ or ✗ badge on a square's corner, e.g. after a right or wrong puzzle move */
+  mark?: { square: string; kind: 'ok' | 'bad' } | null;
 }
 
 interface Drag {
@@ -25,7 +27,7 @@ interface Drag {
   active: boolean;
 }
 
-export function Board({ fen, orientation, movable, legalTargets, onMove, lastMove, inCheck, hint }: Props) {
+export function Board({ fen, orientation, movable, legalTargets, onMove, lastMove, inCheck, hint, mark }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -134,6 +136,11 @@ export function Board({ fen, orientation, movable, legalTargets, onMove, lastMov
             />
           )}
           {target && <span className={target.captured ? 'dot dot-capture' : 'dot'} />}
+          {mark?.square === sq && (
+            <span key={`${mark.kind}${fen}`} className={`sq-mark sq-mark-${mark.kind}`} aria-label={mark.kind === 'ok' ? 'right move' : 'wrong move'}>
+              {mark.kind === 'ok' ? '✓' : '✕'}
+            </span>
+          )}
         </div>,
       );
     }

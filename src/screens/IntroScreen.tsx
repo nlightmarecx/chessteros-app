@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import introVideo from '../assets/game/mascot-intro.webm';
 import still from '../assets/game/mascot.webp';
+import { NO_ALPHA_VIDEO } from '../components/Mascot';
 import { SpeakerIcon } from '../components/Icons';
 import { acknowledgeSound, isSoundOn, setSoundOn } from '../game/sound';
 import { speak } from '../game/voice';
@@ -26,7 +27,7 @@ async function goLandscape() {
  */
 export function IntroScreen({ onContinue }: { onContinue: () => void }) {
   const lang = useLang();
-  const [videoFailed, setVideoFailed] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(NO_ALPHA_VIDEO);
   const [talking, setTalking] = useState(false);
   const [canContinue, setCanContinue] = useState(false);
   const run = useRef(0);

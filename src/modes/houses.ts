@@ -20,6 +20,8 @@ export interface House {
   motto: string;
   /** Text color that reads on the banner fabric. */
   text: string;
+  /** The banner's fabric colour, for plaques. */
+  cloth: string;
   avatar: string;
   banner: string;
   points: number;
@@ -29,11 +31,11 @@ export interface House {
 
 /** In display order, left to right. Rank comes from points. */
 export const HOUSES: House[] = [
-  { id: 'saba', name: 'Saba', figure: 'Sulkhan-Saba Orbeliani', motto: 'Wisdom wins wars', text: '#13294b', avatar: sabaAvatar, banner: sabaBanner, members: 212, points: 15990 },
-  { id: 'vakhushti', name: 'Vakhushti', figure: 'Vakhushti Bagrationi', motto: 'Map every move', text: '#fff3d6', avatar: vakhushtiAvatar, banner: vakhushtiBanner, members: 205, points: 16820 },
-  { id: 'ilia', name: 'Ilia', figure: 'Ilia Chavchavadze', motto: 'The pen is mightier', text: '#8e1b1b', avatar: iliaAvatar, banner: iliaBanner, members: 231, points: 17350 },
-  { id: 'vazha', name: 'Vazha', figure: 'Vazha-Pshavela', motto: 'Free as the eagle', text: '#fff3d6', avatar: vazhaAvatar, banner: vazhaBanner, members: 188, points: 14780 },
-  { id: 'ekvtime', name: 'Ekvtime', figure: 'Ekvtime Takaishvili', motto: 'Guard the treasure', text: '#ffe7a3', avatar: ekvtimeAvatar, banner: ekvtimeBanner, members: 196, points: 15410 },
+  { id: 'saba', cloth: '#8fc3ee', name: 'Saba', figure: 'Sulkhan-Saba Orbeliani', motto: 'Wisdom wins wars', text: '#13294b', avatar: sabaAvatar, banner: sabaBanner, members: 212, points: 15990 },
+  { id: 'vakhushti', cloth: '#a3202a', name: 'Vakhushti', figure: 'Vakhushti Bagrationi', motto: 'Map every move', text: '#fff3d6', avatar: vakhushtiAvatar, banner: vakhushtiBanner, members: 205, points: 16820 },
+  { id: 'ilia', cloth: '#f3ead8', name: 'Ilia', figure: 'Ilia Chavchavadze', motto: 'The pen is mightier', text: '#8e1b1b', avatar: iliaAvatar, banner: iliaBanner, members: 231, points: 17350 },
+  { id: 'vazha', cloth: '#1f6b3a', name: 'Vazha', figure: 'Vazha-Pshavela', motto: 'Free as the eagle', text: '#fff3d6', avatar: vazhaAvatar, banner: vazhaBanner, members: 188, points: 14780 },
+  { id: 'ekvtime', cloth: '#1d2e5c', name: 'Ekvtime', figure: 'Ekvtime Takaishvili', motto: 'Guard the treasure', text: '#ffe7a3', avatar: ekvtimeAvatar, banner: ekvtimeBanner, members: 196, points: 15410 },
 ];
 
 const MY_HOUSE_KEY = 'chessteros.house';
