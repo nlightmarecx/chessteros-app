@@ -16,7 +16,7 @@ import { SIDE_NAME } from '../assets/pieces';
 export type PlayMode = 'duel' | 'bot';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
-const HUMAN: Color = 'w'; // in bot mode the player is Blue
+const HUMAN: Color = 'w'; // in bot mode the player is White
 const BOT: Color = 'b';
 const BOT_DEPTH = 2;
 
@@ -129,7 +129,7 @@ export function GameScreen({ mode }: { mode: PlayMode }) {
   } else if (game.inCheck) {
     says = `Check! ${SIDE_NAME[game.turn]} must respond.`;
     mood = 'serious';
-  } else if (game.moves.length === 0) says = mode === 'bot' ? 'You play Blue. Your move!' : 'Blue moves first. Good luck!';
+  } else if (game.moves.length === 0) says = mode === 'bot' ? 'You play White. Your move!' : 'White moves first. Good luck!';
   else says = mode === 'bot' ? 'Your move!' : `${SIDE_NAME[game.turn]} to move.`;
 
   const plate = (c: Color) => ({

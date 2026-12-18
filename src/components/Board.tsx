@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
-import boardImg from '../assets/game/board.webp';
 import { pieceImg } from '../assets/pieces';
 import type { MoveInput } from '../game/useChessGame';
 import { play } from '../game/sound';
@@ -116,7 +115,7 @@ export function Board({ fen, orientation, movable, legalTargets, onMove, lastMov
       const sq = orientation === 'w' ? `${FILES[col]}${8 - row}` : `${FILES[7 - col]}${row + 1}`;
       const piece = position.get(sq as Square);
       const target = targetSet.get(sq);
-      const classes = ['sq'];
+      const classes = ['sq', (row + col) % 2 === 0 ? 'sq-light' : 'sq-dark'];
       if (lastMove && (lastMove.from === sq || lastMove.to === sq)) classes.push('sq-last');
       if (selected === sq) classes.push('sq-selected');
       if (kingSquare === sq) classes.push('sq-check');
@@ -130,7 +129,7 @@ export function Board({ fen, orientation, movable, legalTargets, onMove, lastMov
             <img
               className={`piece${dragging ? ' piece-ghost' : ''}`}
               src={pieceImg(piece.color, piece.type)}
-              alt={`${piece.color === 'w' ? 'blue' : 'green'} ${piece.type}`}
+              alt={`${piece.color === 'w' ? 'white' : 'black'} ${piece.type}`}
               draggable={false}
             />
           )}
@@ -144,7 +143,7 @@ export function Board({ fen, orientation, movable, legalTargets, onMove, lastMov
 
   return (
     <div className="board-frame">
-      <div className="board" style={{ backgroundImage: `url(${boardImg})` }}>
+      <div className="board">
         <div
           ref={ref}
           className={`squares${canMove ? ' can-move' : ''}`}

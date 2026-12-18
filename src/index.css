@@ -210,10 +210,10 @@ button:focus-visible {
   }
 }
 .side-w {
-  background: radial-gradient(circle at 35% 35%, #7fa6f0, #23489a);
+  background: radial-gradient(circle at 35% 35%, #ffffff, #cfcfcf);
 }
 .side-b {
-  background: radial-gradient(circle at 35% 35%, #7cc46f, #1f6a26);
+  background: radial-gradient(circle at 35% 35%, #5a5a5a, #111111);
 }
 .plate-rating {
   color: #ffd86b;
@@ -349,16 +349,20 @@ button:focus-visible {
     0 calc(1.4 * var(--u)) calc(2.2 * var(--u)) rgb(60 25 0 / 0.5);
 }
 .board {
+  /* flat, calm squares in the familiar lichess-style brown */
+  --sq-light: #f0d9b5;
+  --sq-dark: #b58863;
   position: relative;
   width: 100%;
   height: 100%;
-  background-size: 100% 100%;
+  overflow: hidden;
+  background: var(--sq-dark);
   border-radius: calc(0.6 * var(--u));
   box-shadow: 0 0 0 calc(0.4 * var(--u)) #5a2a0c;
 }
 .squares {
   position: absolute;
-  inset: 1.75% 1% 0.95% 1.85%;
+  inset: 0;
   display: grid;
   grid-template: repeat(8, 1fr) / repeat(8, 1fr);
   touch-action: none;
@@ -371,14 +375,20 @@ button:focus-visible {
   display: grid;
   place-items: center;
 }
+.sq-light {
+  background-color: var(--sq-light);
+}
+.sq-dark {
+  background-color: var(--sq-dark);
+}
 .sq-last {
-  background: rgb(255 214 80 / 0.38);
+  background-image: linear-gradient(rgb(155 199 0 / 0.41), rgb(155 199 0 / 0.41));
 }
 .sq-selected {
-  background: rgb(110 200 110 / 0.5);
+  background-image: linear-gradient(rgb(20 85 30 / 0.5), rgb(20 85 30 / 0.5));
 }
 .sq-check {
-  background: radial-gradient(circle, rgb(255 40 20 / 0.85) 0%, rgb(255 40 20 / 0.45) 45%, transparent 75%);
+  background-image: radial-gradient(circle, rgb(255 40 20 / 0.85) 0%, rgb(255 40 20 / 0.45) 45%, transparent 75%);
 }
 .sq-hint {
   box-shadow: inset 0 0 0 calc(0.6 * var(--u)) #ffe066;
@@ -394,7 +404,6 @@ button:focus-visible {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 calc(0.5 * var(--u)) calc(0.4 * var(--u)) rgb(40 15 0 / 0.5));
   z-index: 1;
 }
 .piece-ghost {
@@ -404,14 +413,14 @@ button:focus-visible {
   position: absolute;
   z-index: 10;
   transform: scale(1.15);
-  filter: drop-shadow(0 calc(1.4 * var(--u)) calc(1 * var(--u)) rgb(40 15 0 / 0.5));
+  filter: drop-shadow(0 calc(0.8 * var(--u)) calc(0.6 * var(--u)) rgb(0 0 0 / 0.35));
 }
 .dot {
   position: absolute;
   width: 30%;
   height: 30%;
   border-radius: 50%;
-  background: rgb(40 90 30 / 0.45);
+  background: rgb(20 85 30 / 0.5);
   z-index: 2;
   pointer-events: none;
 }
@@ -419,14 +428,20 @@ button:focus-visible {
   width: 92%;
   height: 92%;
   background: none;
-  border: calc(0.7 * var(--u)) solid rgb(40 90 30 / 0.5);
+  border: calc(0.7 * var(--u)) solid rgb(20 85 30 / 0.5);
 }
 .coord {
   position: absolute;
   font-size: calc(1.7 * var(--u));
   font-weight: 700;
-  color: rgb(70 30 5 / 0.55);
   pointer-events: none;
+}
+/* like lichess: each label takes the colour of the opposite square */
+.sq-light .coord {
+  color: var(--sq-dark);
+}
+.sq-dark .coord {
+  color: var(--sq-light);
 }
 .coord-rank {
   top: calc(0.3 * var(--u));
@@ -847,7 +862,7 @@ button:focus-visible {
   position: absolute;
   inset: calc(1.1 * var(--u));
   border-radius: 50%;
-  background: repeating-conic-gradient(#f1d7a6 0% 25%, #b9763a 0% 50%) 0 0 / 50% 50%;
+  background: repeating-conic-gradient(#f0d9b5 0% 25%, #b58863 0% 50%) 0 0 / 50% 50%;
   box-shadow: inset 0 0 0 calc(0.25 * var(--u)) rgb(60 30 5 / 0.6);
 }
 .path-node-num {
