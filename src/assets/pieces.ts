@@ -1,10 +1,11 @@
 import type { Color, PieceSymbol } from 'chess.js';
 
-// "w" pieces are the blue set, "b" pieces the green set.
-const files = import.meta.glob('./game/pieces/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+// Classic Staunton pieces (cburnett set, see ./pieces-classic/README.md):
+// "w" = white, "b" = black, the same look players know from lichess and chess.com.
+const files = import.meta.glob('./pieces-classic/*.svg', { eager: true, import: 'default' }) as Record<string, string>;
 
 export function pieceImg(color: Color, type: PieceSymbol): string {
-  return files[`./game/pieces/${color}${type}.webp`];
+  return files[`./pieces-classic/${color}${type}.svg`];
 }
 
-export const SIDE_NAME: Record<Color, string> = { w: 'Blue', b: 'Green' };
+export const SIDE_NAME: Record<Color, string> = { w: 'White', b: 'Black' };
