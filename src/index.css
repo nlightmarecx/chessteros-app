@@ -780,7 +780,7 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   border-radius: calc(2 * var(--u));
-  background: #6aa140;
+  background: #7cae45;
   box-shadow: inset 0 0 0 calc(0.5 * var(--u)) #c99a5b, inset 0 0 0 calc(0.9 * var(--u)) #4a2a12, 0 calc(1 * var(--u)) calc(1.6 * var(--u)) rgb(60 25 0 / 0.4);
   overflow: hidden;
 }
@@ -820,28 +820,9 @@ button:focus-visible {
 }
 .path-track {
   position: relative;
-  /* the map: meadow at the bottom (easy), forest in the middle, lava and ice towards the top (hard) */
-  background:
-    radial-gradient(ellipse 45% 7% at 92% 18%, rgb(196 228 250 / 0.95), transparent 70%),
-    radial-gradient(ellipse 40% 9% at 96% 30%, rgb(176 214 245 / 0.9), transparent 70%),
-    radial-gradient(ellipse 42% 7% at 4% 10%, rgb(235 110 40 / 0.9), transparent 70%),
-    radial-gradient(ellipse 38% 8% at 0% 22%, rgb(170 60 30 / 0.85), transparent 70%),
-    radial-gradient(ellipse 50% 6% at 100% 52%, rgb(180 220 245 / 0.8), transparent 70%),
-    radial-gradient(ellipse 45% 6% at 0% 64%, rgb(120 120 125 / 0.8), transparent 70%),
-    linear-gradient(#5f8f3a 0%, #6aa140 25%, #7db34c 55%, #94c25a 80%, #a8cf6c 100%);
-}
-.map-decor {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  line-height: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 calc(0.3 * var(--u)) calc(0.3 * var(--u)) rgb(0 40 0 / 0.4));
-}
-.path-road {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
+  /* the painted Georgian map; its height follows the image's aspect ratio (set inline) */
+  background: #6aa140 0 0 / 100% 100% no-repeat;
 }
 .path-node {
   position: absolute;
