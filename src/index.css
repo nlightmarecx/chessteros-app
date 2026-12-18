@@ -1784,3 +1784,232 @@ button:focus-visible {
   font-size: 0.75em;
   vertical-align: middle;
 }
+/* Duel: your bot's card in the side panel */
+.bot-card {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.9 * var(--u));
+  padding: calc(1.4 * var(--u)) calc(1.6 * var(--u));
+  background: #f4e6c8;
+  color: #3a2410;
+  text-align: center;
+}
+.bot-portrait {
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #fff, #e8d5ae);
+  box-shadow: inset 0 0 0 calc(0.6 * var(--u)) #c99140, 0 calc(0.4 * var(--u)) calc(1 * var(--u)) rgb(60 25 0 / 0.35);
+}
+.bot-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.bot-portrait-empty {
+  font-size: calc(7 * var(--u));
+  font-weight: 700;
+  color: #b58863;
+}
+.bot-name {
+  margin: 0;
+  font-size: calc(2.6 * var(--u));
+}
+.bot-power {
+  display: flex;
+  align-items: baseline;
+  gap: calc(1 * var(--u));
+  padding: calc(0.4 * var(--u)) calc(2 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: linear-gradient(#5e3615, #3f220b);
+  color: #fff3d6;
+  font-size: calc(2 * var(--u));
+}
+.bot-power b {
+  font-size: calc(3.6 * var(--u));
+  color: #ffd86b;
+}
+.bot-hint,
+.bot-duels {
+  margin: 0;
+  font-size: calc(1.8 * var(--u));
+  color: #6b4a2a;
+}
+.bot-skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.6 * var(--u));
+  font-size: calc(1.8 * var(--u));
+  font-weight: 600;
+}
+.bot-skills li {
+  display: grid;
+  grid-template-columns: calc(11 * var(--u)) 1fr;
+  align-items: center;
+  gap: calc(1 * var(--u));
+  text-align: left;
+}
+.bot-skill-bar {
+  height: calc(1.4 * var(--u));
+  border-radius: calc(1 * var(--u));
+  background: rgb(120 70 20 / 0.2);
+  overflow: hidden;
+}
+.bot-skill-bar i {
+  display: block;
+  height: 100%;
+  min-width: calc(0.6 * var(--u));
+  border-radius: inherit;
+  background: linear-gradient(#8fe36a, #2f9a2a);
+}
+.skip-btn {
+  position: absolute;
+  bottom: calc(2 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  font-size: calc(2 * var(--u));
+  opacity: 0.92;
+}
+.skip-btn:active {
+  transform: translate(-50%, 3px);
+}
+.duel-xp {
+  font-weight: 700;
+  color: #2f7a25;
+}
+.duel-tip {
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+/* Houses: your house tag under your banner */
+.house-you {
+  margin-top: calc(1 * var(--hu));
+  min-height: calc(5 * var(--hu));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(0.5 * var(--hu)) calc(1.6 * var(--hu));
+  border-radius: calc(1 * var(--hu));
+  background: linear-gradient(#4aa23c, #2a6e25);
+  color: #fff3d6;
+  box-shadow: inset 0 0 0 2px #f0c070, 0 3px 0 #1d5f10;
+  font-size: calc(1.5 * var(--hu));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.house-you b {
+  font-size: calc(2 * var(--hu));
+}
+.house-you-empty {
+  visibility: hidden;
+}
+/* Houses: the sorting ceremony */
+.sorting {
+  justify-content: center;
+  gap: calc(2 * var(--u));
+  padding: calc(2 * var(--u));
+}
+.sorting-figures {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sorting-figures img {
+  height: calc(26 * var(--u));
+  margin: 0 calc(-2 * var(--u));
+  filter: drop-shadow(0 calc(0.8 * var(--u)) calc(0.8 * var(--u)) rgb(0 0 0 / 0.35));
+}
+.sorting-card {
+  max-width: calc(80 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(1.2 * var(--u));
+  padding: calc(2.4 * var(--u)) calc(4 * var(--u));
+  border-radius: calc(2.4 * var(--u));
+  background: linear-gradient(#fff4dc, #f3dcb0);
+  box-shadow: inset 0 0 0 calc(0.6 * var(--u)) #c99140, 0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(60 25 0 / 0.35);
+  text-align: center;
+  font-size: calc(2.3 * var(--u));
+}
+.sorting-card p {
+  margin: 0;
+}
+.sorting-card .wood-btn {
+  margin-top: calc(0.6 * var(--u));
+  font-size: calc(2.6 * var(--u));
+}
+.sorting-house {
+  margin: 0;
+  font-size: calc(5 * var(--u));
+}
+.sorting-kicker {
+  font-weight: 700;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: calc(1.8 * var(--u));
+}
+.sorting-warn {
+  font-weight: 700;
+  color: #8e1b1b;
+}
+.sorting-question {
+  margin: 0;
+  font-size: calc(3.6 * var(--u));
+}
+.sorting-answers {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(1.4 * var(--u));
+  margin-top: calc(1 * var(--u));
+}
+.sorting-answer {
+  padding: calc(2 * var(--u)) calc(1.6 * var(--u));
+  border: 0;
+  border-radius: calc(1.6 * var(--u));
+  background: linear-gradient(#b8692a, #8a4b1c);
+  color: #fff3d6;
+  font: inherit;
+  font-weight: 700;
+  font-size: calc(2.3 * var(--u));
+  box-shadow: inset 0 0 0 2px #f0c070, 0 calc(0.6 * var(--u)) 0 #5a2a0c;
+  cursor: pointer;
+}
+.sorting-answer:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 2px #f0c070, 0 1px 0 #5a2a0c;
+}
+.sorting-reveal {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+}
+.sorting-figure {
+  height: calc(60 * var(--u));
+  filter: drop-shadow(0 0 calc(3 * var(--u)) #ffd86b);
+  animation: levelup-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sorting-motto {
+  font-style: italic;
+  font-size: calc(2.6 * var(--u));
+}
+.bot-card .wood-btn {
+  font-size: calc(2.2 * var(--u));
+  padding: calc(0.9 * var(--u)) calc(2.4 * var(--u));
+}
