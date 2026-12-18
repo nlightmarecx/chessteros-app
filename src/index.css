@@ -2346,15 +2346,14 @@ button:focus-visible {
 .premove-pill-locked {
   border-color: #9a8a70;
 }
-/* ---------- House Cup podium: figures on stone pedestals in a Georgian valley ---------- */
-.podium {
+/* ---------- House Cup: figures beside long house banners in a Georgian valley ---------- */
+.cup {
   position: relative;
   background-size: cover;
   background-position: center 30%;
-  --pw: calc(13.5 * var(--hu));
-  --tile: calc(var(--pw) * 73 / 300);
+  --bw: calc(14 * var(--hu)); /* banner width; the art is 1:3 */
 }
-.podium-head {
+.cup-head {
   position: absolute;
   top: calc(1.4 * var(--u));
   left: 50%;
@@ -2368,105 +2367,147 @@ button:focus-visible {
   text-align: center;
   font-size: calc(2 * var(--u));
 }
-.podium-head p {
+.cup-head p {
   margin: 0;
 }
-.podium-head b {
+.cup-head b {
   color: #ffd86b;
 }
-.podium-row {
+/* Fixed order, everyone on the same ground line; only the leader steps up a little. */
+.cup-row {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4%;
+  bottom: 5%;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: calc(2.2 * var(--hu));
+  gap: calc(0.6 * var(--hu));
 }
-.podium-slot {
+.cup-house {
   position: relative;
-  width: var(--pw);
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  transition: transform 0.3s;
 }
-.podium-figure {
+.cup-banner {
   position: relative;
-  z-index: 2;
-  height: calc(30 * var(--hu));
-  /* feet stand on the top slab, not on its front edge */
-  margin-bottom: calc(var(--pw) * -0.2);
-  filter: drop-shadow(0 calc(0.6 * var(--hu)) calc(0.5 * var(--hu)) rgb(0 0 0 / 0.45));
+  width: var(--bw);
+  aspect-ratio: 336 / 1010;
+  margin-bottom: calc(5 * var(--hu));
+  color: var(--ink);
+}
+.cup-banner-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 calc(0.6 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.4));
   pointer-events: none;
 }
-.podium-rank-1 .podium-figure {
-  height: calc(33 * var(--hu));
-  filter: drop-shadow(0 0 calc(2 * var(--hu)) #ffd86b) drop-shadow(0 calc(0.6 * var(--hu)) calc(0.5 * var(--hu)) rgb(0 0 0 / 0.45));
-}
-.pedestal {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  filter: drop-shadow(0 calc(0.8 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.35));
-}
-.pedestal img {
-  display: block;
-  width: 100%;
-}
-.ped-mid {
-  margin: -1px 0;
-  background-size: 100% var(--tile);
-  background-repeat: repeat-y;
-}
-/* a cloth plaque in the house colour on the pedestal's column */
-.plaque {
+/* rank, name and points sit on the plain fabric between the emblem and the knot */
+.cup-text {
   position: absolute;
-  z-index: 3;
-  bottom: calc(var(--pw) * 0.62);
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(var(--pw) * 0.66);
+  top: 35%;
+  left: 20%;
+  right: 10%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(0.5 * var(--hu)) 0 calc(0.7 * var(--hu));
-  border-radius: calc(0.6 * var(--hu));
-  background: var(--cloth);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 calc(0.25 * var(--hu)) #d9a640, 0 calc(0.3 * var(--hu)) calc(0.6 * var(--hu)) rgb(0 0 0 / 0.4);
-  line-height: 1.1;
+  gap: calc(0.6 * var(--hu));
   text-align: center;
+  line-height: 1.05;
+  text-shadow: 0 0 calc(0.6 * var(--hu)) rgb(0 0 0 / 0.25);
 }
-.plaque-rank {
+.cup-rank {
+  font-size: calc(1.8 * var(--hu));
   font-weight: 700;
-  font-size: calc(1.7 * var(--hu));
+  opacity: 0.85;
 }
-.plaque-name {
+.cup-lead-tag {
+  padding: calc(0.2 * var(--hu)) calc(0.9 * var(--hu));
+  border-radius: calc(0.8 * var(--hu));
+  background: linear-gradient(#ffe58a, #d9a12a);
+  color: #5a3404;
+  box-shadow: inset 0 0 0 2px #8a5a10;
+  font-size: calc(1.4 * var(--hu));
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-shadow: none;
+}
+.cup-name {
   margin: 0;
+  font-size: calc(2.4 * var(--hu));
+}
+.cup-points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cup-points b {
   font-size: calc(2.2 * var(--hu));
 }
-.plaque-points {
-  font-size: calc(1.3 * var(--hu));
+.cup-points small {
+  font-size: calc(1.2 * var(--hu));
+  font-weight: 700;
 }
-.plaque-points b {
-  font-size: calc(1.7 * var(--hu));
-}
-.podium-you {
-  position: absolute;
-  top: calc(100% + 0.5 * var(--hu));
-  left: 50%;
-  transform: translateX(-50%);
-  padding: calc(0.3 * var(--hu)) calc(1.2 * var(--hu));
-  border-radius: calc(1 * var(--hu));
+.cup-you {
+  padding: calc(0.25 * var(--hu)) calc(0.8 * var(--hu));
+  border-radius: calc(0.8 * var(--hu));
   background: linear-gradient(#4aa23c, #2a6e25);
   color: #fff3d6;
   box-shadow: inset 0 0 0 2px #f0c070;
-  font-size: calc(1.5 * var(--hu));
+  font-size: calc(1.2 * var(--hu));
   font-weight: 700;
   white-space: nowrap;
+  text-shadow: none;
 }
-.podium-note {
+/* the figure stands in front of the banner's left edge */
+.cup-figure-wrap {
+  position: relative;
+  z-index: 2;
+  margin-right: calc(-3.5 * var(--hu));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cup-figure {
+  display: block;
+  height: calc(38 * var(--hu));
+  filter: drop-shadow(0 calc(0.8 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.45));
+  pointer-events: none;
+}
+/* the leader: a step higher, a warm golden light and a crown */
+.cup-leader {
+  transform: translateY(calc(-3 * var(--hu)));
+}
+.cup-leader .cup-figure {
+  filter: drop-shadow(0 0 calc(1.2 * var(--hu)) #ffd86b) drop-shadow(0 0 calc(2.4 * var(--hu)) rgb(255 200 80 / 0.7))
+    drop-shadow(0 calc(0.8 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.45));
+}
+.cup-leader .cup-banner-art {
+  filter: drop-shadow(0 0 calc(1.4 * var(--hu)) #ffd86b) drop-shadow(0 calc(0.6 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.4));
+}
+.cup-crown {
+  position: absolute;
+  top: calc(-5.5 * var(--hu));
+  width: calc(6.5 * var(--hu));
+  filter: drop-shadow(0 calc(0.3 * var(--hu)) calc(0.4 * var(--hu)) rgb(0 0 0 / 0.45));
+  animation: crown-bob 2.4s ease-in-out infinite;
+}
+@keyframes crown-bob {
+  50% {
+    transform: translateY(calc(-0.8 * var(--hu)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cup-crown {
+    animation: none;
+  }
+}
+.cup-note {
   position: absolute;
   bottom: 0.4%;
   left: 0;
@@ -2478,11 +2519,11 @@ button:focus-visible {
   font-size: calc(1.4 * var(--u));
 }
 @media (max-height: 520px) {
-  .podium .podium-head {
+  .cup .cup-head {
     display: block;
     font-size: calc(1.8 * var(--u));
   }
-  .podium-note {
+  .cup-note {
     display: none;
   }
 }

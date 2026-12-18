@@ -3,9 +3,6 @@ import { HOUSES, getMyHouse, setMyHouse, type House } from '../modes/houses';
 import { SORT_QUESTIONS, sortIntoHouse } from '../modes/sorting';
 import { thisMonth, useProgress } from '../game/progress';
 import valley from '../assets/houses/podium/valley.webp';
-import pedTop from '../assets/houses/podium/ped-top.webp';
-import pedMid from '../assets/houses/podium/ped-mid.webp';
-import pedBase from '../assets/houses/podium/ped-base.webp';
 
 const MONTH = new Date().toLocaleString('en-US', { month: 'long' });
 
@@ -19,49 +16,77 @@ export function HousesScreen() {
 
   const points = (h: House) => h.points + (h.id === mine.id ? myPoints : 0);
   const ranked = [...HOUSES].sort((a, b) => points(b) - points(a));
-  // podium order, left to right: 4th, 2nd, 1st, 3rd, 5th
-  const slots = [3, 1, 0, 2, 4].map((r) => ranked[r]).filter(Boolean);
-  const TILES = [4, 3, 2, 1, 0]; // extra column blocks per rank: the winner stands highest
+  const leader = ranked[0];
 
   return (
-    <main className="houses podium" style={{ backgroundImage: `url(${valley})` }}>
-      <header className="podium-head">
+    <main className="houses cup" style={{ backgroundImage: `url(${valley})` }}>
+      <header className="cup-head">
         <h1 className="sr-only">House Cup</h1>
         <p>
           <b>{MONTH} House Cup.</b> Every puzzle and every Duel earns points for your house. You: <b>+{myPoints.toLocaleString('en-US')}</b> for{' '}
           {mine.name}
         </p>
       </header>
-      <div className="podium-row">
-        {slots.map((h) => {
+      <div className="cup-row">
+        {HOUSES.map((h) => {
           const rank = ranked.indexOf(h) + 1;
           const isMine = mine.id === h.id;
+          const isLeader = h.id === leader.id;
           return (
             <section
               key={h.id}
-              className={`podium-slot podium-rank-${rank}${isMine ? ' podium-mine' : ''}`}
-              style={{ ['--ink' as string]: h.text, ['--cloth' as string]: h.cloth }}
+              className={`cup-house${isLeader ? ' cup-leader' : ''}${isMine ? ' cup-mine' : ''}`}
+              style={{ ['--ink' as string]: h.text }}
             >
-              <img className="podium-figure" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
-              <div className="pedestal" aria-hidden="true">
-                <img className="ped-top" src={pedTop} alt="" draggable={false} />
-                <div className="ped-mid" style={{ height: `calc(${TILES[rank - 1]} * var(--tile))`, backgroundImage: `url(${pedMid})` }} />
-                <img className="ped-base" src={pedBase} alt="" draggable={false} />
+              <div className="cup-banner">
+                <img className="cup-banner-art" src={h.banner} alt="" draggable={false} />
+                <div className="cup-text">
+                  {isLeader ? <span className="cup-lead-tag">Leader</span> : <span className="cup-rank">#{rank}</span>}
+                  <h2 className="cup-name">{h.name}</h2>
+                  <span className="cup-points">
+                    <b>{points(h).toLocaleString('en-US')}</b>
+                    <small>points</small>
+                  </span>
+                  {isMine && <span className="cup-you">★ Your house</span>}
+                </div>
               </div>
-              <div className="plaque">
-                <span className="plaque-rank">{rank === 1 ? '🏆' : `#${rank}`}</span>
-                <h2 className="plaque-name">{h.name}</h2>
-                <span className="plaque-points">
-                  <b>{points(h).toLocaleString('en-US')}</b> pts
-                </span>
-                {isMine && <span className="podium-you">★ Your house</span>}
+              <div className="cup-figure-wrap">
+                {isLeader && <Crown />}
+                <img className="cup-figure" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
               </div>
             </section>
           );
         })}
       </div>
-      <p className="directory-note podium-note">Other houses' points are placeholders until there's a backend.</p>
+      <p className="directory-note cup-note">Other houses' points are placeholders until there's a backend.</p>
     </main>
+  );
+}
+
+/** A small gold crown that floats over the leading house's figure. */
+function Crown() {
+  return (
+    <svg className="cup-crown" viewBox="0 0 64 48" aria-label="Leading house" role="img">
+      <defs>
+        <linearGradient id="crown-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff1a8" />
+          <stop offset="0.5" stopColor="#f2c23e" />
+          <stop offset="1" stopColor="#b07a12" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M6 40 L2 12 L18 24 L32 4 L46 24 L62 12 L58 40 Z"
+        fill="url(#crown-gold)"
+        stroke="#7a4f08"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <rect x="6" y="38" width="52" height="8" rx="2" fill="url(#crown-gold)" stroke="#7a4f08" strokeWidth="2.5" />
+      <circle cx="32" cy="4.5" r="3.5" fill="#d8323c" stroke="#7a4f08" strokeWidth="1.5" />
+      <circle cx="2.5" cy="12" r="2.8" fill="#3a8ee0" stroke="#7a4f08" strokeWidth="1.5" />
+      <circle cx="61.5" cy="12" r="2.8" fill="#3a8ee0" stroke="#7a4f08" strokeWidth="1.5" />
+      <circle cx="32" cy="30" r="3.6" fill="#2fa55a" stroke="#7a4f08" strokeWidth="1.5" />
+    </svg>
   );
 }
 

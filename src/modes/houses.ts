@@ -6,7 +6,7 @@ import iliaBanner from '../assets/houses/ilia-banner.webp';
 import vakhushtiAvatar from '../assets/houses/vakhushti-bagrationi.webp';
 import vakhushtiBanner from '../assets/houses/vakhushti-banner.webp';
 import sabaAvatar from '../assets/houses/sulkhan-saba-orbeliani.webp';
-import sabaBanner from '../assets/houses/sulkhan-saba-banner.webp';
+import sabaBanner from '../assets/houses/saba-banner.webp';
 import ekvtimeAvatar from '../assets/houses/ekvtime-takaishvili.webp';
 import ekvtimeBanner from '../assets/houses/ekvtime-banner.webp';
 import vazhaAvatar from '../assets/houses/vazha-pshavela.webp';
