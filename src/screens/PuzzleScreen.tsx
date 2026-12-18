@@ -15,8 +15,8 @@ import { LEVELS, loadPath, recordSolve, type PathProgress } from '../modes/level
 import { PuzzlePath } from '../components/PuzzlePath';
 import { SIDE_NAME } from '../assets/pieces';
 import { Dialog } from '../components/Dialog';
-import { MoveList, SideBanner, SideChip, XpToast } from '../components/GameBits';
-import { PlayerHud } from '../components/PlayerHud';
+import { MoveList, SideBanner, TaskBox, XpToast } from '../components/GameBits';
+import { PlayerBox } from '../components/PlayerHud';
 import { getProgress, loseHeart, nextReward, recordPuzzleSolved, rewardFor, type Gain } from '../game/progress';
 
 // Puzzles the player missed, kept for practice when they run out of hearts.
@@ -218,7 +218,7 @@ export function PuzzleScreen() {
       : `Not quite, that cost a heart. Try again!${h === 0 ? ' No hearts left: next up are practice puzzles.' : ''}`;
     mood = 'serious';
   } else if (status === 'solved') {
-    const power = delta != null ? ` Bot Power ${rating.rating} (${signed(delta)}).` : '';
+    const power = delta != null ? ` Elo ${rating.rating} (${signed(delta)}).` : '';
     const rated = puzzle ? ` Puzzle rated ${puzzle.rating}.` : '';
     says = failed
       ? `That's the solution.${rated}${power}`
@@ -235,9 +235,6 @@ export function PuzzleScreen() {
     voice = 'lesson-1';
   }
 
-  const turn = game.turn;
-  const live = status === 'intro' || status === 'solving' || status === 'wrong';
-
   return (
     <>
       <PuzzlePath
@@ -247,19 +244,8 @@ export function PuzzleScreen() {
         moves={<MoveList moves={game.moves} startsWithBlack={puzzle ? new Chess(puzzle.startFen).turn() === 'b' : false} view={game.view} />}
       />
       <LeftColumn
-        top={{
-          color: other(solver),
-          name: 'Opponent',
-          body: <SideChip color={other(solver)} />,
-          toMove: live && turn === other(solver),
-        }}
-        bottom={{
-          color: solver,
-          name: `You · ${SIDE_NAME[solver]}${practice ? ' · Practice' : ''}`,
-          body: <PlayerHud />,
-          toMove: live && turn === solver,
-          you: true,
-        }}
+        top={<PlayerBox rating={rating.rating} delta={delta} />}
+        bottom={<TaskBox color={solver} note={practice ? 'Practice: no hearts lost' : undefined} />}
         mood={mood}
         says={says}
         voice={voice}

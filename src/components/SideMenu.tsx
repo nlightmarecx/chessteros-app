@@ -1,4 +1,5 @@
 import { MODES, type ModeId } from '../modes/modes';
+import { SoundToggle } from './SoundToggle';
 
 export function SideMenu({ mode, onSelect }: { mode: ModeId; onSelect: (m: ModeId) => void }) {
   return (
@@ -19,6 +20,9 @@ export function SideMenu({ mode, onSelect }: { mode: ModeId; onSelect: (m: ModeI
           </button>
         );
       })}
+      <div className="menu-sound">
+        <SoundToggle />
+      </div>
     </nav>
   );
 }

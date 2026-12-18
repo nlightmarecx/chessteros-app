@@ -77,6 +77,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   const [phase, setPhase] = useState<Phase>('ready');
   const [match, setMatch] = useState<Match | null>(null);
   const [fast, setFast] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [gain, setGain] = useState<Gain | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [banner, setBanner] = useState(0);
@@ -100,6 +101,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
     game.reset();
     setGain(null);
     setFast(false);
+    setPaused(false);
     setShowResult(false);
     recorded.current = false;
     setBanner((b) => b + 1);
@@ -109,7 +111,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   // ---- the two bots play ----------------------------------------------------
   const { move, liveFen, turn, result, moves, resign, agreeDraw } = game;
   useEffect(() => {
-    if (phase !== 'playing' || !match || result) return;
+    if (phase !== 'playing' || !match || result || paused) return;
     if (moves.length >= MAX_PLIES) {
       // judge the position: a clear material edge wins, otherwise a draw
       const e = evaluate(new Chess(liveFen));
@@ -132,7 +134,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
     return () => {
       cancelled = true;
     };
-  }, [phase, match, result, moves.length, liveFen, turn, fast, move, resign, agreeDraw]);
+  }, [phase, match, result, paused, moves.length, liveFen, turn, fast, move, resign, agreeDraw]);
 
   // ---- result ---------------------------------------------------------------
   useEffect(() => {
@@ -151,10 +153,10 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   if (phase === 'ready')
     says =
       left > 0
-        ? `Your bot is ready, Power ${power}. Press Find match and watch it play!`
+        ? `Your bot is ready, Elo ${power}. Press Find match and watch it play!`
         : `No rated Duels left today. You can still watch practice matches, or train on puzzles.`;
   else if (phase === 'playing' && match) {
-    says = game.inCheck ? 'Check!' : `${turn === match.you ? 'Your bot' : match.rival.name} is thinking…`;
+    says = paused ? 'Paused. Press Resume to keep watching.' : game.inCheck ? 'Check!' : `${turn === match.you ? 'Your bot' : match.rival.name} is thinking…`;
     mood = turn === match.you ? 'thinking' : 'serious';
   } else says = resultLine(result, match);
 
@@ -165,7 +167,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   return (
     <>
       <aside className="path-col bot-col" aria-label="Your bot">
-        <PanelTabs tab={tab} onTab={setTab} labels={{ map: 'Your bot', moves: 'Moves' }} />
+        <PanelTabs tab={tab} onTab={setTab} labels={{ map: 'Your bot', moves: 'Notation' }} />
         {tab === 'map' ? (
           <div className="bot-card">
             <div className="bot-portrait" style={house ? { ['--house' as string]: house.text } : undefined}>
@@ -173,7 +175,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
             </div>
             <h2 className="bot-name">{house ? `${house.name}'s champion` : 'Your bot'}</h2>
             <div className="bot-power">
-              <span>Power</span>
+              <span>Elo</span>
               <b>{power}</b>
             </div>
             <p className="bot-hint">Solve puzzles to make your bot stronger.</p>
@@ -233,9 +235,21 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
         {match && banner > 0 && <SideBanner key={banner} color={match.you} text={`Your bot plays ${SIDE_NAME[match.you]}`} />}
         {gain && phase === 'over' && <XpToast gain={gain} />}
         {phase === 'playing' && (
-          <button className="wood-btn skip-btn" onClick={() => setFast(true)} disabled={fast}>
-            {fast ? 'Skipping…' : 'Skip to the end'}
-          </button>
+          <div className="duel-btns">
+            <button className="wood-btn" onClick={() => setPaused((v) => !v)} disabled={fast} aria-pressed={paused}>
+              {paused ? '▶ Resume' : '❚❚ Pause'}
+            </button>
+            <button
+              className="wood-btn"
+              onClick={() => {
+                setPaused(false);
+                setFast(true);
+              }}
+              disabled={fast}
+            >
+              {fast ? 'Skipping…' : 'Skip to the end'}
+            </button>
+          </div>
         )}
       </main>
 

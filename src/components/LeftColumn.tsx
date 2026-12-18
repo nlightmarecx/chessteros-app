@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import type { Color } from 'chess.js';
 import { Clock } from './Clock';
 import { Mascot, type MascotMood } from './Mascot';
-import { SoundToggle } from './SoundToggle';
 
 export interface PlateProps {
   color: Color | null;
@@ -37,7 +36,9 @@ function Plate({ p, position }: { p: PlateProps; position: 'top' | 'bottom' }) {
   );
 }
 
-/** Mascot between two mirrored player plates (clock + name/rating + turn marker). */
+const isPlate = (x: unknown): x is PlateProps => typeof x === 'object' && x != null && 'toMove' in x;
+
+/** Mascot between two mirrored player plates (or any custom boxes) (clock + name/rating + turn marker). */
 export function LeftColumn({
   top,
   bottom,
@@ -45,8 +46,8 @@ export function LeftColumn({
   says,
   voice,
 }: {
-  top: PlateProps;
-  bottom: PlateProps;
+  top: PlateProps | ReactNode;
+  bottom: PlateProps | ReactNode;
   mood: MascotMood;
   says: string;
   /** key of a recorded line in game/voice.ts, spoken when this message shows */
@@ -54,12 +55,9 @@ export function LeftColumn({
 }) {
   return (
     <section className="left-col">
-      <div className="sound-corner">
-        <SoundToggle />
-      </div>
+      {isPlate(top) ? <Plate p={top} position="top" /> : top}
       <Mascot mood={mood} says={says} voice={voice} />
-      <Plate p={top} position="top" />
-      <Plate p={bottom} position="bottom" />
+      {isPlate(bottom) ? <Plate p={bottom} position="bottom" /> : bottom}
     </section>
   );
 }
