@@ -29,64 +29,29 @@ export function HousesScreen() {
       </header>
       <div className="cup-row">
         {HOUSES.map((h) => {
-          const rank = ranked.indexOf(h) + 1;
           const isMine = mine.id === h.id;
           const isLeader = h.id === leader.id;
           return (
-            <section
-              key={h.id}
-              className={`cup-house${isLeader ? ' cup-leader' : ''}${isMine ? ' cup-mine' : ''}`}
-              style={{ ['--ink' as string]: h.text }}
-            >
-              <div className="cup-banner">
-                <img className="cup-banner-art" src={h.banner} alt="" draggable={false} />
-                <div className="cup-text">
-                  {isLeader ? <span className="cup-lead-tag">Leader</span> : <span className="cup-rank">#{rank}</span>}
-                  <h2 className="cup-name">{h.name}</h2>
-                  <span className="cup-points">
-                    <b>{points(h).toLocaleString('en-US')}</b>
-                    <small>points</small>
-                  </span>
-                  {isMine && <span className="cup-you">★ Your house</span>}
+            <section key={h.id} className={`cup-house${isLeader ? ' cup-leader' : ''}${isMine ? ' cup-mine' : ''}`}>
+              <div className="cup-pair">
+                <div className="cup-banner">
+                  <div className="cup-title">
+                    <h2 className="cup-name">House {h.name}</h2>
+                    <span className="cup-points">{points(h).toLocaleString('en-US')} points</span>
+                  </div>
+                  <img className="cup-banner-art" src={h.banner} alt="" draggable={false} />
                 </div>
-              </div>
-              <div className="cup-figure-wrap">
-                {isLeader && <Crown />}
                 <img className="cup-figure" src={h.avatar} alt={h.figure} title={h.figure} draggable={false} />
               </div>
+              <span className="cup-you" aria-hidden={!isMine}>
+                ★ Your House
+              </span>
             </section>
           );
         })}
       </div>
       <p className="directory-note cup-note">Other houses' points are placeholders until there's a backend.</p>
     </main>
-  );
-}
-
-/** A small gold crown that floats over the leading house's figure. */
-function Crown() {
-  return (
-    <svg className="cup-crown" viewBox="0 0 64 48" aria-label="Leading house" role="img">
-      <defs>
-        <linearGradient id="crown-gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff1a8" />
-          <stop offset="0.5" stopColor="#f2c23e" />
-          <stop offset="1" stopColor="#b07a12" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M6 40 L2 12 L18 24 L32 4 L46 24 L62 12 L58 40 Z"
-        fill="url(#crown-gold)"
-        stroke="#7a4f08"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <rect x="6" y="38" width="52" height="8" rx="2" fill="url(#crown-gold)" stroke="#7a4f08" strokeWidth="2.5" />
-      <circle cx="32" cy="4.5" r="3.5" fill="#d8323c" stroke="#7a4f08" strokeWidth="1.5" />
-      <circle cx="2.5" cy="12" r="2.8" fill="#3a8ee0" stroke="#7a4f08" strokeWidth="1.5" />
-      <circle cx="61.5" cy="12" r="2.8" fill="#3a8ee0" stroke="#7a4f08" strokeWidth="1.5" />
-      <circle cx="32" cy="30" r="3.6" fill="#2fa55a" stroke="#7a4f08" strokeWidth="1.5" />
-    </svg>
   );
 }
 

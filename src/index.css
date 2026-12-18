@@ -2385,18 +2385,21 @@ button:focus-visible {
   gap: calc(0.6 * var(--hu));
 }
 .cup-house {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.cup-pair {
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-end;
-  transition: transform 0.3s;
 }
 .cup-banner {
   position: relative;
   width: var(--bw);
   aspect-ratio: 336 / 1010;
   margin-bottom: calc(5 * var(--hu));
-  color: var(--ink);
+  transition: transform 0.6s ease;
 }
 .cup-banner-art {
   position: absolute;
@@ -2406,106 +2409,67 @@ button:focus-visible {
   filter: drop-shadow(0 calc(0.6 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.4));
   pointer-events: none;
 }
-/* rank, name and points sit on the plain fabric between the emblem and the knot */
-.cup-text {
+/* "House X" and its points sit above the flag's rod, with clear space before the rod */
+.cup-title {
   position: absolute;
-  top: 35%;
-  left: 20%;
-  right: 10%;
+  bottom: calc(100% + 1.2 * var(--hu));
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(0.6 * var(--hu));
+  gap: calc(0.5 * var(--hu));
+  white-space: nowrap;
+  color: #fff3d6;
   text-align: center;
-  line-height: 1.05;
-  text-shadow: 0 0 calc(0.6 * var(--hu)) rgb(0 0 0 / 0.25);
-}
-.cup-rank {
-  font-size: calc(1.8 * var(--hu));
-  font-weight: 700;
-  opacity: 0.85;
-}
-.cup-lead-tag {
-  padding: calc(0.2 * var(--hu)) calc(0.9 * var(--hu));
-  border-radius: calc(0.8 * var(--hu));
-  background: linear-gradient(#ffe58a, #d9a12a);
-  color: #5a3404;
-  box-shadow: inset 0 0 0 2px #8a5a10;
-  font-size: calc(1.4 * var(--hu));
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  text-shadow: none;
+  line-height: 1;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.8),
+    0 0 calc(0.8 * var(--hu)) rgb(0 0 0 / 0.5);
 }
 .cup-name {
   margin: 0;
-  font-size: calc(2.4 * var(--hu));
-}
-.cup-points {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.cup-points b {
   font-size: calc(2.2 * var(--hu));
 }
-.cup-points small {
-  font-size: calc(1.2 * var(--hu));
+.cup-points {
+  font-size: calc(1.8 * var(--hu));
   font-weight: 700;
+  color: #ffd86b;
 }
-.cup-you {
-  padding: calc(0.25 * var(--hu)) calc(0.8 * var(--hu));
-  border-radius: calc(0.8 * var(--hu));
-  background: linear-gradient(#4aa23c, #2a6e25);
-  color: #fff3d6;
-  box-shadow: inset 0 0 0 2px #f0c070;
-  font-size: calc(1.2 * var(--hu));
-  font-weight: 700;
-  white-space: nowrap;
-  text-shadow: none;
-}
-/* the figure stands in front of the banner's left edge */
-.cup-figure-wrap {
+/* the figure stands in front of the banner's left edge, everyone on the same ground */
+.cup-figure {
   position: relative;
   z-index: 2;
-  margin-right: calc(-3.5 * var(--hu));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.cup-figure {
   display: block;
   height: calc(38 * var(--hu));
+  margin-right: calc(-3.5 * var(--hu));
   filter: drop-shadow(0 calc(0.8 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.45));
   pointer-events: none;
 }
-/* the leader: a step higher, a warm golden light and a crown */
-.cup-leader {
-  transform: translateY(calc(-3 * var(--hu)));
-}
-.cup-leader .cup-figure {
-  filter: drop-shadow(0 0 calc(1.2 * var(--hu)) #ffd86b) drop-shadow(0 0 calc(2.4 * var(--hu)) rgb(255 200 80 / 0.7))
-    drop-shadow(0 calc(0.8 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.45));
+/* the leader's flag alone hangs higher, with a warm glow; it slides when the lead changes */
+.cup-leader .cup-banner {
+  transform: translateY(calc(-4 * var(--hu)));
 }
 .cup-leader .cup-banner-art {
   filter: drop-shadow(0 0 calc(1.4 * var(--hu)) #ffd86b) drop-shadow(0 calc(0.6 * var(--hu)) calc(0.8 * var(--hu)) rgb(0 0 0 / 0.4));
 }
-.cup-crown {
-  position: absolute;
-  top: calc(-5.5 * var(--hu));
-  width: calc(6.5 * var(--hu));
-  filter: drop-shadow(0 calc(0.3 * var(--hu)) calc(0.4 * var(--hu)) rgb(0 0 0 / 0.45));
-  animation: crown-bob 2.4s ease-in-out infinite;
+/* "Your House" spans the figure and its flag; other houses keep the same space so feet line up */
+.cup-you {
+  margin-top: calc(-3.5 * var(--hu));
+  position: relative;
+  z-index: 3;
+  padding: calc(0.4 * var(--hu)) 0;
+  border-radius: calc(1 * var(--hu));
+  background: linear-gradient(#4aa23c, #2a6e25);
+  color: #fff3d6;
+  box-shadow: inset 0 0 0 2px #f0c070, 0 calc(0.3 * var(--hu)) calc(0.6 * var(--hu)) rgb(0 0 0 / 0.4);
+  font-size: calc(2 * var(--hu));
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
 }
-@keyframes crown-bob {
-  50% {
-    transform: translateY(calc(-0.8 * var(--hu)));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cup-crown {
-    animation: none;
-  }
+.cup-house:not(.cup-mine) .cup-you {
+  visibility: hidden;
 }
 .cup-note {
   position: absolute;

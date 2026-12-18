@@ -31,7 +31,7 @@ export interface House {
 
 /** In display order, left to right. Rank comes from points. */
 export const HOUSES: House[] = [
-  { id: 'saba', cloth: '#8fc3ee', name: 'Saba', figure: 'Sulkhan-Saba Orbeliani', motto: 'Wisdom wins wars', text: '#13294b', avatar: sabaAvatar, banner: sabaBanner, members: 212, points: 15990 },
+  { id: 'saba', cloth: '#8fc3ee', name: 'Saba', figure: 'Sulkhan-Saba Orbeliani', motto: 'Wisdom wins wars', text: '#13294b', avatar: sabaAvatar, banner: sabaBanner, members: 212, points: 22000 },
   { id: 'vakhushti', cloth: '#a3202a', name: 'Vakhushti', figure: 'Vakhushti Bagrationi', motto: 'Map every move', text: '#fff3d6', avatar: vakhushtiAvatar, banner: vakhushtiBanner, members: 205, points: 16820 },
   { id: 'ilia', cloth: '#f3ead8', name: 'Ilia', figure: 'Ilia Chavchavadze', motto: 'The pen is mightier', text: '#8e1b1b', avatar: iliaAvatar, banner: iliaBanner, members: 231, points: 17350 },
   { id: 'vazha', cloth: '#1f6b3a', name: 'Vazha', figure: 'Vazha-Pshavela', motto: 'Free as the eagle', text: '#fff3d6', avatar: vazhaAvatar, banner: vazhaBanner, members: 188, points: 14780 },
