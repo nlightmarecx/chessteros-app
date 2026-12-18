@@ -22,6 +22,20 @@ export function SideChip({ color, label }: { color: Color; label?: string }) {
   );
 }
 
+/** What to do in a puzzle, in the player's colour: "Find the best move for White". */
+export function TaskBox({ color, note }: { color: Color; note?: string }) {
+  return (
+    <div className={`task-box task-box-${color}`}>
+      <img src={pieceImg(color, 'k')} alt="" draggable={false} />
+      <span>
+        Find the best move
+        <b>for {SIDE_NAME[color]}</b>
+        {note && <small>{note}</small>}
+      </span>
+    </div>
+  );
+}
+
 /** The game's moves in normal notation: 1. e4 e5 2. Nf3 … */
 export function MoveList({ moves, startsWithBlack = false, view }: { moves: Move[]; startsWithBlack?: boolean; view?: number }) {
   const rows: { n: number; w?: Move; b?: Move; wi: number; bi: number }[] = [];

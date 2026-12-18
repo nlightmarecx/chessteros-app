@@ -1874,17 +1874,20 @@ button:focus-visible {
   border-radius: inherit;
   background: linear-gradient(#8fe36a, #2f9a2a);
 }
-.skip-btn {
+.duel-btns {
   position: absolute;
   bottom: calc(2 * var(--u));
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
-  font-size: calc(2 * var(--u));
-  opacity: 0.92;
+  display: flex;
+  gap: calc(1.2 * var(--u));
+  white-space: nowrap;
 }
-.skip-btn:active {
-  transform: translate(-50%, 3px);
+.duel-btns .wood-btn {
+  font-size: calc(2 * var(--u));
+  padding: calc(0.8 * var(--u)) calc(2 * var(--u));
+  opacity: 0.94;
 }
 .duel-xp {
   font-weight: 700;
@@ -2012,4 +2015,220 @@ button:focus-visible {
 .bot-card .wood-btn {
   font-size: calc(2.2 * var(--u));
   padding: calc(0.9 * var(--u)) calc(2.4 * var(--u));
+}
+/* sound button: bottom of the side menu, under the mode pads */
+.menu-sound {
+  display: flex;
+  justify-content: center;
+  padding-left: calc(1.2 * var(--u));
+}
+.menu-sound .sound-btn {
+  width: calc(8.5 * var(--u));
+  height: calc(8.5 * var(--u));
+}
+.menu-sound .sound-btn svg {
+  width: 55%;
+  height: 55%;
+}
+/* the player's own box above the hero: name, Elo, level, hearts */
+.pbox {
+  width: calc(30 * var(--u));
+  min-width: 0;
+  gap: calc(0.7 * var(--u));
+  padding: calc(0.9 * var(--u)) calc(1.4 * var(--u)) calc(1.1 * var(--u));
+}
+.pbox-name {
+  display: flex;
+  align-items: center;
+  gap: calc(0.8 * var(--u));
+  margin: 0;
+  min-height: calc(3.6 * var(--u));
+  font-size: calc(2.2 * var(--u));
+  font-weight: 700;
+}
+.pbox-name-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pbox-name-empty {
+  opacity: 0.55;
+  font-style: italic;
+}
+.pbox-input {
+  flex: 1;
+  min-width: 0;
+  height: calc(3.6 * var(--u));
+  padding: 0 calc(1 * var(--u));
+  border: calc(0.25 * var(--u)) solid #c99140;
+  border-radius: calc(1 * var(--u));
+  background: #fff3d6;
+  color: #3a2410;
+  font: inherit;
+  font-size: calc(2 * var(--u));
+}
+.pbox-icon {
+  flex: none;
+  width: calc(3.6 * var(--u));
+  height: calc(3.6 * var(--u));
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(255 243 214 / 0.16);
+  color: #ffd86b;
+  font-size: calc(2 * var(--u));
+  cursor: pointer;
+}
+.pbox-save {
+  background: linear-gradient(#4aa23c, #2a6e25);
+  color: #fff;
+}
+.pbox-main {
+  display: flex;
+  align-items: center;
+  gap: calc(1.2 * var(--u));
+}
+.pbox-elo {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  padding: calc(0.6 * var(--u)) calc(1.2 * var(--u));
+  border-radius: calc(1.2 * var(--u));
+  background: rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 0 0 calc(0.2 * var(--u)) rgb(255 216 107 / 0.5);
+}
+.pbox-elo span {
+  font-size: calc(1.4 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(0.15 * var(--u));
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.pbox-elo b {
+  font-size: calc(4.2 * var(--u));
+  color: #ffd86b;
+}
+.pbox-elo i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: calc(1.5 * var(--u));
+}
+.pbox-up {
+  color: #9be36b;
+}
+.pbox-down {
+  color: #ff8a8a;
+}
+.pbox .hearts {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: end;
+  column-gap: calc(0.3 * var(--u));
+  row-gap: calc(0.3 * var(--u));
+}
+.pbox .heart {
+  font-size: calc(2.8 * var(--u));
+}
+.pbox .heart-timer {
+  grid-column: 1 / -1;
+  margin-left: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.pbox-xp {
+  display: flex;
+  align-items: center;
+  gap: calc(1 * var(--u));
+}
+.pbox-xp .hud-xp-bar {
+  flex: 1;
+}
+.pbox-xp .hud-xp-text {
+  flex: none;
+  white-space: nowrap;
+}
+.pbox .hud-level {
+  width: calc(6.4 * var(--u));
+  height: calc(6.4 * var(--u));
+}
+.pbox .hud-level b {
+  font-size: calc(2.9 * var(--u));
+}
+/* below the hero: what to do in this puzzle */
+.task-box {
+  width: calc(30 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(1.4 * var(--u));
+  padding: calc(1 * var(--u)) calc(1.8 * var(--u));
+  border-radius: calc(2 * var(--u));
+  border: calc(0.6 * var(--u)) solid #c99140;
+  box-shadow: 0 calc(0.6 * var(--u)) 0 #8a5521;
+  line-height: 1.1;
+  font-size: calc(2.2 * var(--u));
+  font-weight: 600;
+}
+.task-box img {
+  flex: none;
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+}
+.task-box span {
+  display: flex;
+  flex-direction: column;
+  font-size: calc(1.9 * var(--u));
+  white-space: nowrap;
+}
+.task-box b {
+  font-size: calc(3.4 * var(--u));
+}
+.task-box small {
+  margin-top: calc(0.3 * var(--u));
+  font-size: calc(1.6 * var(--u));
+  opacity: 0.75;
+}
+.task-box-w {
+  background: linear-gradient(#ffffff, #e4ddd0);
+  color: #2b1d10;
+}
+.task-box-b {
+  background: linear-gradient(#3a3a3a, #121212);
+  color: #f5f0e6;
+}
+.task-box-b img {
+  filter: drop-shadow(0 0 calc(0.3 * var(--u)) #fff);
+}
+/* challenge name beside each level on the map */
+.path-node-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(14 * var(--u));
+  padding: calc(0.2 * var(--u)) calc(0.8 * var(--u));
+  border-radius: calc(0.8 * var(--u));
+  background: rgb(30 14 2 / 0.38);
+  color: #fff;
+  font-size: calc(1.7 * var(--u));
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 calc(0.2 * var(--u)) calc(0.4 * var(--u)) rgb(0 0 0 / 0.8);
+  pointer-events: none;
+  width: max-content;
+}
+.path-node-label-r {
+  left: calc(100% + 1.4 * var(--u));
+}
+.path-node-label-l {
+  right: calc(100% + 1.4 * var(--u));
+}
+.path-node-locked .path-node-label {
+  opacity: 0.7;
 }

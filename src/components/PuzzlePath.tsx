@@ -85,6 +85,9 @@ export function PuzzlePath({
                 aria-label={`Level ${i}: ${lv.title}${locked ? ', locked' : done ? ', completed' : ''}`}
               >
                 <span className="path-node-board" aria-hidden />
+                <span className={`path-node-label path-node-label-${spots[i][0] > 50 ? 'l' : 'r'}`} aria-hidden>
+                  {lv.title}
+                </span>
                 <span className="path-node-num">{locked ? '🔒' : i}</span>
                 {done && (
                   <span className="path-node-tick" aria-hidden>
@@ -131,7 +134,7 @@ export function usePanelTab(mode: string, initial: PanelTab) {
   return [tab, choose] as const;
 }
 
-export function PanelTabs({ tab, onTab, labels = { map: 'Map', moves: 'Moves' } }: { tab: PanelTab; onTab: (t: PanelTab) => void; labels?: Record<PanelTab, string> }) {
+export function PanelTabs({ tab, onTab, labels = { map: 'Map', moves: 'Notation' } }: { tab: PanelTab; onTab: (t: PanelTab) => void; labels?: Record<PanelTab, string> }) {
   return (
     <div className="panel-tabs" role="tablist">
       {(['map', 'moves'] as PanelTab[]).map((t) => (
