@@ -3,10 +3,10 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { MaterialId, StepId, VariantId } from './data';
 
-// The Forge's 3D stage. One sample piece, a rook shaped like a Svan tower, goes through every step:
+// The Laboratory's 3D stage. One sample piece, a rook shaped like a Svan tower, goes through every step:
 // painted, plain clay, gaps filled, inside its two-part mold, printed, and cast.
 
-export interface ForgeView {
+export interface LabView {
   step: StepId;
   variant: VariantId;
   overhangFilled: boolean;
@@ -197,7 +197,7 @@ const dispose = (o: THREE.Object3D) =>
     if (c instanceof THREE.Mesh) c.geometry.dispose();
   });
 
-export function createForge(host: HTMLElement) {
+export function createLab(host: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: false });
   renderer.localClippingEnabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -308,14 +308,14 @@ export function createForge(host: HTMLElement) {
     controls.autoRotateSpeed = 1.6;
   };
 
-  function show(s: ForgeView) {
+  function show(s: LabView) {
     const p = build(s.variant);
     const top = boxTop(s.variant);
     if (s.step !== lastStep) aim(s.step);
     lastStep = s.step;
     const inMold = s.step === 'cast' && !s.unmolded;
 
-    p.paint.visible = s.step === 'imagine';
+    p.paint.visible = s.step === 'concept';
     p.clay.visible = s.step === 'sculpt' || s.step === 'fill' || s.step === 'mold';
     p.cast.visible = s.step === 'materials' || (s.step === 'cast' && s.poured > 0);
     for (const [mesh, done] of [[p.fill.overhang, s.overhangFilled], [p.fill.windows, s.windowsFilled]] as const) {
@@ -381,7 +381,7 @@ export function createForge(host: HTMLElement) {
     rig.position.y = s.step === 'mold' || printing || inMold ? 0.08 : square.visible ? 0 : -0.34;
   }
 
-  /** Four pictures for the Imagine step, one per variant. */
+  /** Four pictures for the Concept step, one per variant. */
   function pictures(variants: VariantId[], px = 420): Record<string, string> {
     const out: Record<string, string> = {};
     const cam = new THREE.PerspectiveCamera(27, 1, 0.1, 100);
@@ -391,7 +391,7 @@ export function createForge(host: HTMLElement) {
     renderer.setPixelRatio(1);
     renderer.setSize(px, px, false);
     for (const v of variants) {
-      show({ step: 'imagine', variant: v, overhangFilled: false, windowsFilled: false, moldOpen: 0, printed: 0, poured: 0, unmolded: false, material: 'plaster' });
+      show({ step: 'concept', variant: v, overhangFilled: false, windowsFilled: false, moldOpen: 0, printed: 0, poured: 0, unmolded: false, material: 'plaster' });
       plate.visible = square.visible = stump.visible = false;
       renderer.render(scene, cam);
       out[v] = renderer.domElement.toDataURL('image/png');

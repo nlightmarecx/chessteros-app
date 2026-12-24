@@ -10,7 +10,7 @@ import { IntroScreen } from './screens/IntroScreen';
 import type { ModeId } from './modes/modes';
 
 // loaded on first visit: the 3D library is only needed here
-const ForgeScreen = lazy(() => import('./screens/ForgeScreen'));
+const LabScreen = lazy(() => import('./screens/LabScreen'));
 
 export default function App() {
   const [intro, setIntro] = useState(true); // the intro page shows on every visit, before the game
@@ -24,9 +24,9 @@ export default function App() {
         {mode === 'duel' && <DuelScreen onTrain={() => setMode('chess')} />}
         {mode === 'houses' && <HousesScreen />}
         {mode === 'tutors' && <ClubsScreen />}
-        {mode === 'forge' && (
-          <Suspense fallback={<main className="forge forge-loading">Lighting the forge…</main>}>
-            <ForgeScreen />
+        {mode === 'lab' && (
+          <Suspense fallback={<main className="lab lab-loading">Opening the laboratory…</main>}>
+            <LabScreen />
           </Suspense>
         )}
         </div>

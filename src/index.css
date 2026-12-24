@@ -95,7 +95,7 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: calc(0.9 * var(--u));
+  gap: calc(-0.9 * var(--u)); /* the pad art has a soft glow around it that may overlap */
   overflow: hidden;
   background:
     linear-gradient(90deg, rgb(0 0 0 / 0.12), transparent 30%, rgb(255 255 255 / 0.06) 70%, rgb(0 0 0 / 0.18)),
@@ -109,9 +109,10 @@ button:focus-visible {
 
 .pad {
   position: relative;
-  width: calc(100% + 3 * var(--u)); /* wider than the plank: the left edge is cut off */
-  margin-left: calc(-3 * var(--u));
-  aspect-ratio: 320 / 288;
+  flex: none;
+  height: calc(17.6 * var(--u));
+  aspect-ratio: 330 / 346;
+  margin-left: calc(-1.1 * var(--u)); /* the left edge is cut off by the plank */
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 .pad img {
@@ -124,7 +125,6 @@ button:focus-visible {
 .pad .pad-art-on {
   position: absolute;
   inset: 0;
-  transform: scale(1.12);
   visibility: hidden;
 }
 .pad-on .pad-art {
@@ -143,13 +143,13 @@ button:focus-visible {
   left: 100%;
   top: 0;
   bottom: 0;
-  width: calc(27 * var(--u));
+  width: calc(19 * var(--u));
   padding: calc(2 * var(--u));
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: calc(2 * var(--u));
+  gap: calc(1.4 * var(--u));
   background:
     linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 14%),
     repeating-linear-gradient(0deg, #6d4323 0 calc(0.5 * var(--u)), #744a29 calc(0.5 * var(--u)) calc(1.3 * var(--u)));
@@ -172,8 +172,9 @@ button:focus-visible {
 }
 .class-pad {
   position: relative;
-  width: calc(21 * var(--u));
-  aspect-ratio: 320 / 304;
+  /* square tiles, a little smaller than the arrow pads of the main menu */
+  width: calc(15 * var(--u));
+  aspect-ratio: 330 / 346;
 }
 .class-pad img {
   width: 100%;
@@ -188,25 +189,27 @@ button:focus-visible {
 }
 .class-pad.pad-on .pad-art-on {
   visibility: visible;
-  transform: scale(1.06);
+}
+.class-pad:has(.class-soon) {
+  margin-bottom: calc(2 * var(--u));
 }
 .class-pad:disabled {
   opacity: 1;
   filter: none;
 }
 .class-pad:disabled img {
-  filter: grayscale(0.35) brightness(0.68);
+  filter: grayscale(0.2) brightness(0.82);
 }
 .class-soon {
   position: absolute;
   left: 50%;
-  bottom: calc(1.6 * var(--u));
-  transform: translateX(-54%);
+  top: calc(100% - 1.2 * var(--u)); /* below the picture, so the icon stays visible */
+  transform: translateX(-50%);
   padding: calc(0.4 * var(--u)) calc(1.4 * var(--u));
   border-radius: 99px;
   background: #3a1d08;
   color: #ffe2a0;
-  font-size: calc(2.2 * var(--u));
+  font-size: calc(2 * var(--u));
   font-weight: 600;
   white-space: nowrap;
 }
@@ -2113,6 +2116,7 @@ button:focus-visible {
   display: flex;
   justify-content: center;
   padding-left: calc(1.2 * var(--u));
+  margin-top: calc(1.6 * var(--u));
 }
 .menu-sound .sound-btn {
   width: calc(8.5 * var(--u));
@@ -2649,8 +2653,8 @@ button:focus-visible {
   background-position: center 30%;
 }
 
-/* ---------- სამჭედლო, the Forge (UI concept) ---------- */
-.forge {
+/* ---------- სამჭედლო, the Laboratory (UI concept) ---------- */
+.lab {
   --f: calc(2.9 * var(--u));
   flex: 1;
   min-width: 0;
@@ -2668,19 +2672,19 @@ button:focus-visible {
     inset 0 0 0 calc(0.5 * var(--u)) #c99a5b,
     0 calc(1.4 * var(--u)) calc(2.2 * var(--u)) rgb(60 25 0 / 0.45);
 }
-.forge-loading {
+.lab-loading {
   place-content: center;
   text-align: center;
 }
-.forge p,
-.forge ul {
+.lab p,
+.lab ul {
   margin: 0;
   line-height: 1.35;
 }
-.forge ul {
+.lab ul {
   padding-left: 1.2em;
 }
-.forge-head {
+.lab-head {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -2690,28 +2694,28 @@ button:focus-visible {
   background: linear-gradient(#6b4025, #56311b);
   box-shadow: inset 0 0 0 calc(0.5 * var(--u)) #c99a5b;
 }
-.forge-head h1 {
+.lab-head h1 {
   margin: 0;
   font-size: calc(4 * var(--u));
   line-height: 1;
   color: #ffe2a0;
   white-space: nowrap;
 }
-.forge-head h1 span {
+.lab-head h1 span {
   display: block;
   margin-top: calc(0.6 * var(--u));
   font-size: calc(2.3 * var(--u));
   font-weight: 600;
   color: #fff3d6;
 }
-.forge-steps {
+.lab-steps {
   display: flex;
   gap: calc(0.7 * var(--u));
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.forge-steps button {
+.lab-steps button {
   display: flex;
   align-items: center;
   gap: calc(0.8 * var(--u));
@@ -2723,7 +2727,7 @@ button:focus-visible {
   white-space: nowrap;
   background: rgb(255 240 210 / 0.1);
 }
-.forge-steps b {
+.lab-steps b {
   display: grid;
   place-items: center;
   width: calc(4.4 * var(--u));
@@ -2731,42 +2735,42 @@ button:focus-visible {
   border-radius: 50%;
   background: rgb(30 12 4 / 0.45);
 }
-.forge-steps .forge-step-done b {
+.lab-steps .lab-step-done b {
   background: #3d8a34;
 }
-.forge-steps .forge-step-on {
+.lab-steps .lab-step-on {
   background: linear-gradient(#ffd86b, #e0a530);
   color: #4a2307;
 }
-.forge-steps .forge-step-on b {
+.lab-steps .lab-step-on b {
   background: #6b3410;
   color: #fff3d6;
 }
 
-.forge-stage {
+.lab-stage {
   position: relative;
   min-height: 0;
 }
-.forge-canvas {
+.lab-canvas {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
-.forge-canvas canvas {
+.lab-canvas canvas {
   display: block;
   cursor: grab;
 }
-.forge-canvas canvas:active {
+.lab-canvas canvas:active {
   cursor: grabbing;
 }
-.forge-hint {
+.lab-hint {
   position: absolute;
   left: calc(2.4 * var(--u));
   bottom: calc(1.4 * var(--u));
   opacity: 0.8;
   pointer-events: none;
 }
-.forge-fail {
+.lab-fail {
   position: absolute;
   inset: 0;
   display: grid;
@@ -2774,14 +2778,14 @@ button:focus-visible {
   text-align: center;
   padding: 10%;
 }
-.forge-pics {
+.lab-pics {
   position: absolute;
   inset: calc(2 * var(--u));
   display: grid;
   grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
   gap: calc(1.6 * var(--u));
 }
-.forge-pics button {
+.lab-pics button {
   position: relative;
   border-radius: calc(1.6 * var(--u));
   overflow: hidden;
@@ -2789,34 +2793,34 @@ button:focus-visible {
   color: #4a2307;
   transition: opacity 0.3s;
 }
-.forge-pics img {
+.lab-pics img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.forge-pics span {
+.lab-pics span {
   position: absolute;
   left: calc(1.4 * var(--u));
   top: calc(1 * var(--u));
   font-weight: 700;
 }
-.forge-pics .forge-pic-on {
+.lab-pics .lab-pic-on {
   box-shadow:
     0 0 0 calc(0.6 * var(--u)) #ffd86b,
     0 0 calc(3 * var(--u)) rgb(255 200 80 / 0.6);
 }
-.forge-thinking button {
-  animation: forge-think 0.7s infinite alternate;
+.lab-thinking button {
+  animation: lab-think 0.7s infinite alternate;
 }
-@keyframes forge-think {
+@keyframes lab-think {
   to {
     opacity: 0.35;
   }
 }
 
-.forge-panel {
+.lab-panel {
   min-height: 0;
   overflow-y: auto;
   display: flex;
@@ -2826,33 +2830,33 @@ button:focus-visible {
   background: linear-gradient(#f9e6bf, #ecc68b);
   color: #4a2307;
 }
-.forge-panel h2 {
+.lab-panel h2 {
   margin: 0;
   font-size: calc(4 * var(--u));
   line-height: 1.1;
 }
-.forge-panel .wood-btn {
+.lab-panel .wood-btn {
   flex: none;
   min-height: calc(7.4 * var(--u));
   padding: calc(1 * var(--u)) calc(2 * var(--u));
   border-radius: calc(1.5 * var(--u));
   font-size: calc(2.9 * var(--u));
 }
-.forge-panel .forge-next {
+.lab-panel .lab-next {
   margin-top: auto;
   min-height: calc(9 * var(--u));
   font-size: calc(3.4 * var(--u));
 }
-.forge-pour {
+.lab-pour {
   touch-action: none;
 }
-.forge-field {
+.lab-field {
   display: flex;
   flex-direction: column;
   gap: calc(0.8 * var(--u));
   font-weight: 600;
 }
-.forge-field textarea {
+.lab-field textarea {
   font: 500 max(16px, calc(2.8 * var(--u))) / 1.3 inherit;
   font-family: inherit;
   resize: none;
@@ -2865,14 +2869,14 @@ button:focus-visible {
   user-select: text;
   -webkit-user-select: text;
 }
-.forge-field input[type='range'] {
+.lab-field input[type='range'] {
   width: 100%;
   height: calc(5.5 * var(--u));
   margin: 0;
   accent-color: #2f7d32;
 }
-.forge-switch,
-.forge-options button {
+.lab-switch,
+.lab-options button {
   flex: none;
   display: flex;
   align-items: center;
@@ -2884,7 +2888,7 @@ button:focus-visible {
   font-weight: 600;
   text-align: left;
 }
-.forge-switch i {
+.lab-switch i {
   position: relative;
   flex: none;
   width: calc(8.4 * var(--u));
@@ -2893,7 +2897,7 @@ button:focus-visible {
   background: #d33a2c;
   transition: background 0.2s;
 }
-.forge-switch i::after {
+.lab-switch i::after {
   content: '';
   position: absolute;
   top: 12%;
@@ -2904,37 +2908,37 @@ button:focus-visible {
   background: #fff;
   transition: left 0.2s;
 }
-.forge-switch[aria-checked='true'] i {
+.lab-switch[aria-checked='true'] i {
   background: #3d8a34;
 }
-.forge-switch[aria-checked='true'] i::after {
+.lab-switch[aria-checked='true'] i::after {
   left: 52%;
 }
-.forge-options {
+.lab-options {
   display: flex;
   flex-direction: column;
   gap: calc(0.9 * var(--u));
 }
-.forge-options button {
+.lab-options button {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
 }
-.forge-options small {
+.lab-options small {
   font-size: calc(2.4 * var(--u));
   font-weight: 500;
 }
-.forge-options [aria-checked='true'],
-.forge-swatches [aria-checked='true'] {
+.lab-options [aria-checked='true'],
+.lab-swatches [aria-checked='true'] {
   background: #fff;
   box-shadow: inset 0 0 0 calc(0.45 * var(--u)) #2f7d32;
 }
-.forge-swatches {
+.lab-swatches {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: calc(0.9 * var(--u));
 }
-.forge-swatches button {
+.lab-swatches button {
   display: flex;
   align-items: center;
   gap: calc(1 * var(--u));
@@ -2945,37 +2949,37 @@ button:focus-visible {
   font-weight: 600;
   text-align: left;
 }
-.forge-swatches i {
+.lab-swatches i {
   flex: none;
   width: calc(4 * var(--u));
   height: calc(4 * var(--u));
   border-radius: 50%;
   box-shadow: inset 0 0 0 calc(0.2 * var(--u)) rgb(74 35 7 / 0.35);
 }
-.forge-adult {
+.lab-adult {
   color: #a81f12;
 }
-.forge-basket {
+.lab-basket {
   display: grid;
   gap: calc(0.8 * var(--u));
   padding: calc(1.2 * var(--u)) calc(1.6 * var(--u));
   border-radius: calc(1.3 * var(--u));
   background: rgb(255 250 240 / 0.65);
 }
-.forge-count {
+.lab-count {
   display: flex;
   align-items: center;
   gap: calc(1 * var(--u));
   font-weight: 600;
 }
-.forge-count span {
+.lab-count span {
   flex: 1;
 }
-.forge-count b {
+.lab-count b {
   min-width: 1.6em;
   text-align: center;
 }
-.forge-count button {
+.lab-count button {
   width: calc(5.4 * var(--u));
   height: calc(5.4 * var(--u));
   border-radius: calc(1.2 * var(--u));
@@ -2983,7 +2987,7 @@ button:focus-visible {
   color: #fff3d6;
   font-weight: 700;
 }
-.forge-warn {
+.lab-warn {
   padding: calc(1 * var(--u)) calc(1.4 * var(--u));
   border-radius: calc(1.2 * var(--u));
   background: #a81f12;
@@ -2991,20 +2995,20 @@ button:focus-visible {
   font-weight: 600;
   text-align: left;
 }
-.forge-meter {
+.lab-meter {
   flex: none;
   height: calc(3.4 * var(--u));
   border-radius: 99px;
   overflow: hidden;
   background: rgb(74 35 7 / 0.25);
 }
-.forge-meter i {
+.lab-meter i {
   display: block;
   height: 100%;
   background: linear-gradient(#5fbb4c, #2f7d32);
 }
 
-.forge-shelf {
+.lab-shelf {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -3013,28 +3017,28 @@ button:focus-visible {
   background: linear-gradient(#6b4025, #4a2a17);
   font-weight: 600;
 }
-.forge-shelf img {
+.lab-shelf img {
   width: calc(6 * var(--u));
   height: calc(6 * var(--u));
   opacity: 0.35;
 }
-.forge-shelf .forge-making {
+.lab-shelf .lab-making {
   opacity: 0.9;
   border-radius: calc(1 * var(--u));
   box-shadow: inset 0 0 0 calc(0.35 * var(--u)) #ffb23e;
 }
-.forge-shelf .forge-made {
+.lab-shelf .lab-made {
   opacity: 1;
   border-radius: calc(1 * var(--u));
   background: #3d8a34;
 }
-.forge-shelf small {
+.lab-shelf small {
   margin-left: auto;
   font-size: calc(2.3 * var(--u));
   font-weight: 500;
 }
 @media (prefers-reduced-motion: reduce) {
-  .forge-thinking button {
+  .lab-thinking button {
     animation: none;
   }
 }

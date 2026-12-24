@@ -5,8 +5,8 @@ import wb from '../assets/pieces-classic/wb.svg';
 import wq from '../assets/pieces-classic/wq.svg';
 import wk from '../assets/pieces-classic/wk.svg';
 import wp from '../assets/pieces-classic/wp.svg';
-import { createForge } from '../forge/scene';
-import { MATERIALS, STEPS, VARIANTS, baseWidth, pieceVolume, type MaterialId, type StepId, type VariantId } from '../forge/data';
+import { createLab } from '../lab/scene';
+import { MATERIALS, STEPS, VARIANTS, baseWidth, pieceVolume, type MaterialId, type StepId, type VariantId } from '../lab/data';
 
 const SHELF = [wk, wq, wr, wb, wn, wp];
 const ROOK = 2;
@@ -14,11 +14,11 @@ const SAMPLE_PROMPT = 'A rook that looks like a stone tower from Svaneti';
 const LAYER_MM = 0.05;
 
 /**
- * სამჭედლო, the Forge: design a chess piece, make it castable, mold it, print the mold, cast it.
+ * The Laboratory: design a chess piece, make it castable, mold it, print the mold, cast it.
  * This is a clickable UI concept: one sample piece, and nothing is generated, ordered or saved.
  */
-export default function ForgeScreen() {
-  const [step, setStep] = useState<StepId>('imagine');
+export default function LabScreen() {
+  const [step, setStep] = useState<StepId>('concept');
   const [variant, setVariant] = useState<VariantId>('square');
   const [pics, setPics] = useState<Record<string, string>>({});
   const [thinking, setThinking] = useState(false);
@@ -37,24 +37,24 @@ export default function ForgeScreen() {
   const [failed, setFailed] = useState(false);
 
   const host = useRef<HTMLDivElement>(null);
-  const forge = useRef<ReturnType<typeof createForge> | null>(null);
+  const lab = useRef<ReturnType<typeof createLab> | null>(null);
 
   useEffect(() => {
     try {
-      forge.current = createForge(host.current!);
+      lab.current = createLab(host.current!);
     } catch {
       setFailed(true); // no WebGL on this device
       return;
     }
-    setPics(forge.current.pictures(VARIANTS.map((v) => v.id)));
+    setPics(lab.current.pictures(VARIANTS.map((v) => v.id)));
     return () => {
-      forge.current?.destroy();
-      forge.current = null;
+      lab.current?.destroy();
+      lab.current = null;
     };
   }, []);
 
   useEffect(() => {
-    forge.current?.show({ step, variant, overhangFilled, windowsFilled, moldOpen, printed, poured, unmolded, material });
+    lab.current?.show({ step, variant, overhangFilled, windowsFilled, moldOpen, printed, poured, unmolded, material });
   }, [step, variant, overhangFilled, windowsFilled, moldOpen, printed, poured, unmolded, material, pics]);
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export default function ForgeScreen() {
     setStep(STEPS[i]!.id);
   };
   const next = (label: string) => (
-    <button className="wood-btn wood-btn-primary forge-next" onClick={() => go(at + 1)}>
+    <button className="wood-btn wood-btn-primary lab-next" onClick={() => go(at + 1)}>
       {label}
     </button>
   );
@@ -88,15 +88,15 @@ export default function ForgeScreen() {
   const grams = Math.ceil((pieceVolume(height) * mat.gramsPerCm3 * count * 1.15) / 10) * 10;
 
   return (
-    <main className="forge">
-      <header className="forge-head">
+    <main className="lab">
+      <header className="lab-head">
         <h1>
-          Forge <span lang="ka">სამჭედლო</span>
+          Laboratory <span lang="ka">ლაბორატორია</span>
         </h1>
-        <ol className="forge-steps">
+        <ol className="lab-steps">
           {STEPS.map((s, i) => (
             <li key={s.id}>
-              <button className={i === at ? 'forge-step-on' : i < at ? 'forge-step-done' : ''} onClick={() => go(i)} aria-current={i === at ? 'step' : undefined}>
+              <button className={i === at ? 'lab-step-on' : i < at ? 'lab-step-done' : ''} onClick={() => go(i)} aria-current={i === at ? 'step' : undefined}>
                 <b aria-hidden>{i < at ? '✓' : i + 1}</b>
                 {s.label}
               </button>
@@ -105,27 +105,27 @@ export default function ForgeScreen() {
         </ol>
       </header>
 
-      <section className="forge-stage" aria-label="Your piece">
-        <div className="forge-canvas" ref={host} style={{ visibility: step === 'imagine' ? 'hidden' : 'visible' }} />
-        {failed && <p className="forge-fail">This device can't show 3D, so the piece is hidden. The steps still work.</p>}
-        {step === 'imagine' && (
-          <div className={`forge-pics${thinking ? ' forge-thinking' : ''}`}>
+      <section className="lab-stage" aria-label="Your piece">
+        <div className="lab-canvas" ref={host} style={{ visibility: step === 'concept' ? 'hidden' : 'visible' }} />
+        {failed && <p className="lab-fail">This device can't show 3D, so the piece is hidden. The steps still work.</p>}
+        {step === 'concept' && (
+          <div className={`lab-pics${thinking ? ' lab-thinking' : ''}`}>
             {VARIANTS.map((v) => (
-              <button key={v.id} className={v.id === variant ? 'forge-pic-on' : ''} onClick={() => setVariant(v.id)} aria-pressed={v.id === variant}>
+              <button key={v.id} className={v.id === variant ? 'lab-pic-on' : ''} onClick={() => setVariant(v.id)} aria-pressed={v.id === variant}>
                 {pics[v.id] && <img src={pics[v.id]} alt="" draggable={false} />}
                 <span>{v.label}</span>
               </button>
             ))}
           </div>
         )}
-        {step !== 'imagine' && !failed && <span className="forge-hint">Drag to turn</span>}
+        {step !== 'concept' && !failed && <span className="lab-hint">Drag to turn</span>}
       </section>
 
-      <section className="forge-panel">
-        {step === 'imagine' && (
+      <section className="lab-panel">
+        {step === 'concept' && (
           <>
             <h2>What will you make?</h2>
-            <label className="forge-field">
+            <label className="lab-field">
               Describe your piece
               <textarea rows={3} defaultValue={SAMPLE_PROMPT} />
             </label>
@@ -140,7 +140,7 @@ export default function ForgeScreen() {
         {step === 'sculpt' && (
           <>
             <h2>Your picture is now 3D</h2>
-            <label className="forge-field">
+            <label className="lab-field">
               <span>
                 Height <b>{height} mm</b>
               </span>
@@ -160,16 +160,16 @@ export default function ForgeScreen() {
           <>
             <h2>{gaps ? `${gaps} ${gaps === 1 ? 'spot' : 'spots'} would get stuck` : 'Ready for a mold'}</h2>
             <p>{gaps ? 'The mold can’t slide off the red parts. Fill them so the piece comes out clean.' : 'Every gap is filled, so the mold can slide off.'}</p>
-            <button className="forge-switch" role="switch" aria-checked={overhangFilled} onClick={() => setOverhang(!overhangFilled)}>
+            <button className="lab-switch" role="switch" aria-checked={overhangFilled} onClick={() => setOverhang(!overhangFilled)}>
               <span>Gaps under the top</span>
               <i aria-hidden />
             </button>
-            <button className="forge-switch" role="switch" aria-checked={windowsFilled} onClick={() => setWindows(!windowsFilled)}>
+            <button className="lab-switch" role="switch" aria-checked={windowsFilled} onClick={() => setWindows(!windowsFilled)}>
               <span>Side windows</span>
               <i aria-hidden />
             </button>
             {gaps > 0 ? (
-              <button className="wood-btn wood-btn-primary forge-next" onClick={() => (setOverhang(true), setWindows(true))}>
+              <button className="wood-btn wood-btn-primary lab-next" onClick={() => (setOverhang(true), setWindows(true))}>
                 Fill them all
               </button>
             ) : (
@@ -181,7 +181,7 @@ export default function ForgeScreen() {
         {step === 'mold' && (
           <>
             <h2>A mold in two halves</h2>
-            <label className="forge-field">
+            <label className="lab-field">
               Close and open it
               <input type="range" min={0} max={1} step={0.01} value={moldOpen} onChange={(e) => setMoldOpen(+e.target.value)} />
             </label>
@@ -191,7 +191,7 @@ export default function ForgeScreen() {
               <li>Use it again for the second rook</li>
             </ul>
             {gaps > 0 && (
-              <button className="forge-warn" onClick={() => go(2)}>
+              <button className="lab-warn" onClick={() => go(2)}>
                 {gaps} {gaps === 1 ? 'gap is' : 'gaps are'} still open. Go back and fill
               </button>
             )}
@@ -202,7 +202,7 @@ export default function ForgeScreen() {
         {step === 'print' && (
           <>
             <h2>Who prints the mold?</h2>
-            <div className="forge-options" role="radiogroup" aria-label="Who prints the mold">
+            <div className="lab-options" role="radiogroup" aria-label="Who prints the mold">
               {[
                 ['diym', 'Print it for me', 'The mold arrives by post'],
                 ['home', 'My own printer', 'Get the print file'],
@@ -214,7 +214,7 @@ export default function ForgeScreen() {
                 </button>
               ))}
             </div>
-            <label className="forge-field">
+            <label className="lab-field">
               <span>
                 Layer <b>{Math.round(layers * printed).toLocaleString('en-US')}</b> of {layers.toLocaleString('en-US')}
               </span>
@@ -227,7 +227,7 @@ export default function ForgeScreen() {
         {step === 'materials' && (
           <>
             <h2>What is it made of?</h2>
-            <div className="forge-swatches" role="radiogroup" aria-label="Material">
+            <div className="lab-swatches" role="radiogroup" aria-label="Material">
               {MATERIALS.map((m) => (
                 <button key={m.id} role="radio" aria-checked={m.id === material} onClick={() => (setMaterial(m.id), setAsked(false))}>
                   <i style={{ background: m.swatch }} aria-hidden />
@@ -236,10 +236,10 @@ export default function ForgeScreen() {
               ))}
             </div>
             <p>
-              {mat.feel}. <b className={mat.adultOnly ? 'forge-adult' : ''}>{mat.safety}.</b>
+              {mat.feel}. <b className={mat.adultOnly ? 'lab-adult' : ''}>{mat.safety}.</b>
             </p>
-            <div className="forge-basket">
-              <div className="forge-count">
+            <div className="lab-basket">
+              <div className="lab-count">
                 <span>Pieces to cast</span>
                 <button onClick={() => setCount(Math.max(1, count - 1))} disabled={count === 1} aria-label="One less">
                   −
@@ -255,7 +255,7 @@ export default function ForgeScreen() {
               <div>Gloves, mixing cup, mold release</div>
             </div>
             {asked ? next('Start casting') : (
-              <button className="wood-btn wood-btn-primary forge-next" onClick={() => setAsked(true)}>
+              <button className="wood-btn wood-btn-primary lab-next" onClick={() => setAsked(true)}>
                 Ask a parent to order
               </button>
             )}
@@ -268,11 +268,11 @@ export default function ForgeScreen() {
             {!full && (
               <>
                 <p>Mix the {mat.label.toLowerCase()} until it is smooth. Then pour slowly, so no bubbles stay inside.</p>
-                <div className="forge-meter" aria-label={`${Math.round(poured * 100)}% full`}>
+                <div className="lab-meter" aria-label={`${Math.round(poured * 100)}% full`}>
                   <i style={{ width: `${poured * 100}%` }} />
                 </div>
                 <button
-                  className="wood-btn wood-btn-primary forge-next forge-pour"
+                  className="wood-btn wood-btn-primary lab-next lab-pour"
                   onPointerDown={() => setPouring(true)}
                   onPointerUp={() => setPouring(false)}
                   onPointerLeave={() => setPouring(false)}
@@ -290,7 +290,7 @@ export default function ForgeScreen() {
                 <p>
                   {mat.label} needs {mat.wait}. We’ll send you a message when it’s time.
                 </p>
-                <button className="wood-btn wood-btn-primary forge-next" onClick={() => setUnmolded(true)}>
+                <button className="wood-btn wood-btn-primary lab-next" onClick={() => setUnmolded(true)}>
                   Open the mold
                 </button>
               </>
@@ -301,7 +301,7 @@ export default function ForgeScreen() {
                 <button className="wood-btn" onClick={() => (setPoured(0), setUnmolded(false))}>
                   Cast another
                 </button>
-                <button className="wood-btn wood-btn-primary forge-next" onClick={() => (setPoured(0), setUnmolded(false), go(0))}>
+                <button className="wood-btn wood-btn-primary lab-next" onClick={() => (setPoured(0), setUnmolded(false), go(0))}>
                   Start a new piece
                 </button>
               </>
@@ -310,10 +310,10 @@ export default function ForgeScreen() {
         )}
       </section>
 
-      <footer className="forge-shelf">
+      <footer className="lab-shelf">
         <span>My set</span>
         {SHELF.map((src, i) => (
-          <img key={src} src={src} alt="" className={i === ROOK ? (unmolded ? 'forge-made' : 'forge-making') : ''} />
+          <img key={src} src={src} alt="" className={i === ROOK ? (unmolded ? 'lab-made' : 'lab-making') : ''} />
         ))}
         <b>{unmolded ? '1' : '0'} of 6 made</b>
         <small>Concept with one sample piece. Nothing is generated or ordered yet.</small>

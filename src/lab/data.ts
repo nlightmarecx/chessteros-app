@@ -1,9 +1,9 @@
-export type StepId = 'imagine' | 'sculpt' | 'fill' | 'mold' | 'print' | 'materials' | 'cast';
+export type StepId = 'concept' | 'sculpt' | 'fill' | 'mold' | 'print' | 'materials' | 'cast';
 export type VariantId = 'square' | 'gable' | 'round' | 'crown';
 export type MaterialId = 'plaster' | 'stone' | 'epoxy' | 'silicone';
 
 export const STEPS: { id: StepId; label: string }[] = [
-  { id: 'imagine', label: 'Imagine' },
+  { id: 'concept', label: 'Concept' },
   { id: 'sculpt', label: 'Sculpt' },
   { id: 'fill', label: 'Fill gaps' },
   { id: 'mold', label: 'Mold' },

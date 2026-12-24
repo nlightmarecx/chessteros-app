@@ -4,8 +4,8 @@ import padTutors from '../assets/game/pad-tutors.webp';
 import padTutorsOn from '../assets/game/pad-tutors-on.webp';
 import padClasses from '../assets/game/pad-classes.webp';
 import padClassesOn from '../assets/game/pad-classes-on.webp';
-import padForge from '../assets/game/pad-forge.webp';
-import padForgeOn from '../assets/game/pad-forge-on.webp';
+import padLab from '../assets/game/pad-laboratory.webp';
+import padLabOn from '../assets/game/pad-laboratory-on.webp';
 import padDuel from '../assets/game/pad-duel.webp';
 import padDuelOn from '../assets/game/pad-duel-on.webp';
 import padChess from '../assets/game/pad-chess.webp';
@@ -16,7 +16,7 @@ import padLanguages from '../assets/game/pad-languages.webp';
 import padLanguagesOn from '../assets/game/pad-languages-on.webp';
 
 /** Every screen the menu can open. */
-export type ModeId = 'houses' | 'tutors' | 'chess' | 'forge' | 'duel';
+export type ModeId = 'houses' | 'tutors' | 'chess' | 'lab' | 'duel';
 
 export interface PadDef {
   label: string;
@@ -42,8 +42,8 @@ export const CLASSES: ClassDef[] = [
 
 export const MENU: MenuDef[] = [
   { id: 'houses', label: 'Houses', art: padHouses, artOn: padHousesOn },
-  { id: 'tutors', label: 'Get Tutors', art: padTutors, artOn: padTutorsOn },
   { id: 'classes', label: 'Classes', art: padClasses, artOn: padClassesOn, classes: CLASSES },
-  { id: 'forge', label: 'Forge', art: padForge, artOn: padForgeOn },
+  { id: 'tutors', label: 'Tutors', art: padTutors, artOn: padTutorsOn },
+  { id: 'lab', label: 'Laboratory', art: padLab, artOn: padLabOn },
   { id: 'duel', label: 'Duel', art: padDuel, artOn: padDuelOn },
 ];
