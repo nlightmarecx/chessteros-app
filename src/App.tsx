@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import bg from './assets/game/background.webp';
 import { SideMenu } from './components/SideMenu';
 import { RotatePrompt } from './components/RotatePrompt';
@@ -9,18 +9,26 @@ import { ClubsScreen } from './screens/ClubsScreen';
 import { IntroScreen } from './screens/IntroScreen';
 import type { ModeId } from './modes/modes';
 
+// loaded on first visit: the 3D library is only needed here
+const LabScreen = lazy(() => import('./screens/LabScreen'));
+
 export default function App() {
   const [intro, setIntro] = useState(true); // the intro page shows on every visit, before the game
-  const [mode, setMode] = useState<ModeId>('puzzles'); // the app opens straight into a puzzle
+  const [mode, setMode] = useState<ModeId>('chess'); // the app opens straight into a puzzle
   return (
     <div className="viewport" style={{ backgroundImage: `url(${bg})` }}>
       {!intro && (
         <div className="stage">
         <SideMenu mode={mode} onSelect={setMode} />
-        {mode === 'puzzles' && <PuzzleScreen />}
-        {mode === 'duel' && <DuelScreen onTrain={() => setMode('puzzles')} />}
+        {mode === 'chess' && <PuzzleScreen />}
+        {mode === 'duel' && <DuelScreen onTrain={() => setMode('chess')} />}
         {mode === 'houses' && <HousesScreen />}
-        {mode === 'clubs' && <ClubsScreen />}
+        {mode === 'tutors' && <ClubsScreen />}
+        {mode === 'lab' && (
+          <Suspense fallback={<main className="lab lab-loading">Opening the laboratory…</main>}>
+            <LabScreen />
+          </Suspense>
+        )}
         </div>
       )}
       {intro ? <IntroScreen onContinue={() => setIntro(false)} /> : <RotatePrompt />}
