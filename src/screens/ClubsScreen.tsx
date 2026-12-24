@@ -93,7 +93,7 @@ export function ClubsScreen() {
       <div className="directory-panel">
         <header className="directory-head">
           <h1>
-            {cat.icon} {cat.label} clubs in Tbilisi
+            Get Tutors <small>{cat.label} clubs in Tbilisi</small>
           </h1>
           <nav className="cat-tabs" aria-label="Club categories">
             {CATEGORIES.map((c) => (
