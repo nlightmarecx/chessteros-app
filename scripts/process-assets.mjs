@@ -82,8 +82,8 @@ async function cutout(file, outName, width, mute = MUTE) {
   console.log('pad', outName);
 }
 
-// The menu pads (pad-houses, -classes, -tutors, -laboratory, -duel, -chess, -math, -languages) are not made here:
-// they were cut from two ChatGPT sheets (chat "Improve PNG Design") so their style and lettering match.
+// The menu pads (pad-houses, -classes, -tutors, -laboratory, -duel, -chess, -math, -languages, -settings) are not made here:
+// they were cut from ChatGPT sheets (chat "Improve PNG Design") so their style and lettering match.
 const pads = [
   ['Blank Pad Selected.png', 'pad-blank-on.webp'],
   ['Chats Selected.webp', 'pad-chats-on.webp'],

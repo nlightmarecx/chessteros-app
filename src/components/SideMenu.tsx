@@ -1,17 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { CLASSES, MENU, type ModeId, type PadDef } from '../modes/modes';
-import { SoundToggle } from './SoundToggle';
-
-// both images stay mounted so switching is instant (no load flicker)
-const PadArt = ({ pad }: { pad: PadDef }) => (
-  <>
-    <img className="pad-art" src={pad.art} alt="" draggable={false} />
-    <img className="pad-art-on" src={pad.artOn} alt="" draggable={false} />
-  </>
-);
+import { CLASSES, MENU, type ModeId } from '../modes/modes';
+import { PadArt } from './PadArt';
+import { SettingsButton, SettingsDialog } from './Settings';
 
 export function SideMenu({ mode, onSelect }: { mode: ModeId; onSelect: (m: ModeId) => void }) {
   const [open, setOpen] = useState(false); // the Classes list next to the menu
+  const [settings, setSettings] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const inClass = CLASSES.some((c) => c.mode === mode);
 
@@ -50,9 +44,13 @@ export function SideMenu({ mode, onSelect }: { mode: ModeId; onSelect: (m: ModeI
             </button>
           );
         })}
-        <div className="menu-sound">
-          <SoundToggle />
-        </div>
+        <SettingsButton
+          open={settings}
+          onClick={() => {
+            setOpen(false);
+            setSettings(true);
+          }}
+        />
       </div>
       {open && (
         <div className="class-list" id="class-list">
@@ -71,6 +69,7 @@ export function SideMenu({ mode, onSelect }: { mode: ModeId; onSelect: (m: ModeI
           ))}
         </div>
       )}
+      {settings && <SettingsDialog onClose={() => setSettings(false)} />}
     </nav>
   );
 }

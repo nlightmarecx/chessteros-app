@@ -3,7 +3,7 @@ import introVideo from '../assets/game/mascot-intro.webm';
 import still from '../assets/game/mascot.webp';
 import { NO_ALPHA_VIDEO } from '../components/Mascot';
 import { SpeakerIcon } from '../components/Icons';
-import { acknowledgeSound, isSoundOn, setSoundOn } from '../game/sound';
+import { isSoundOn, setSoundOn } from '../game/sound';
 import { speak } from '../game/voice';
 import { setLang, useLang, type Lang } from '../i18n/lang';
 import { FIRST_LESSON, INTRO } from '../i18n/strings';
@@ -86,7 +86,6 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
           aria-pressed={talking}
           onClick={() => {
             if (talking) return stop();
-            acknowledgeSound();
             setSoundOn(true);
             void talk(lang);
           }}
