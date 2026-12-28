@@ -212,6 +212,19 @@ button:focus-visible {
   width: 30px;
   height: 30px;
 }
+.setting-row + .setting-row {
+  margin-top: 10px;
+}
+.setting-reset {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  line-height: 1;
+}
+.reset-text {
+  max-width: 440px;
+  margin: 0 auto;
+}
 .setting-switch {
   margin-left: auto;
   width: 52px;
@@ -956,6 +969,60 @@ button:focus-visible {
 .path-progress {
   font-size: calc(1.8 * var(--u));
   opacity: 0.85;
+}
+/* the starting level test sits where the map goes */
+.test-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: calc(2 * var(--u));
+  background-size: cover;
+  background-position: 50% 100%;
+}
+.test-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(1.4 * var(--u));
+}
+.test-step {
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff3d6;
+  color: #5a2a0c;
+  font-size: calc(3.4 * var(--u));
+  font-weight: 700;
+  box-shadow: inset 0 0 0 calc(0.5 * var(--u)) #c99140, 0 calc(0.6 * var(--u)) 0 #5a3a12;
+}
+.test-step-now {
+  background: #ffd86b;
+  transform: scale(1.15);
+}
+.test-step-won {
+  background: radial-gradient(circle at 35% 30%, #7ed05a, #2f8a2a 70%);
+  color: #fff;
+}
+.test-step-missed {
+  background: #d8c3a0;
+  color: #8a6a44;
+}
+.test-about {
+  margin: 0;
+  padding: calc(1.2 * var(--u)) calc(1.4 * var(--u));
+  border-radius: calc(1.4 * var(--u));
+  background: #fff3d6;
+  color: #4a2307;
+  font-size: calc(2 * var(--u));
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
 }
 .path-scroll {
   flex: 1;
@@ -2222,7 +2289,7 @@ button:focus-visible {
 .pbox-main {
   display: flex;
   align-items: center;
-  gap: calc(1.2 * var(--u));
+  gap: calc(0.9 * var(--u));
 }
 .pbox-elo {
   flex: none;
@@ -2230,7 +2297,7 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   line-height: 1;
-  padding: calc(0.6 * var(--u)) calc(1.2 * var(--u));
+  padding: calc(0.6 * var(--u)) calc(0.8 * var(--u));
   border-radius: calc(1.2 * var(--u));
   background: rgb(0 0 0 / 0.35);
   box-shadow: inset 0 0 0 calc(0.2 * var(--u)) rgb(255 216 107 / 0.5);
@@ -2243,7 +2310,7 @@ button:focus-visible {
   opacity: 0.8;
 }
 .pbox-elo b {
-  font-size: calc(4.2 * var(--u));
+  font-size: calc(3.6 * var(--u)); /* fits a 4-digit Elo beside the hearts */
   color: #ffd86b;
 }
 .pbox-elo i {
@@ -2267,7 +2334,7 @@ button:focus-visible {
   row-gap: calc(0.3 * var(--u));
 }
 .pbox .heart {
-  font-size: calc(2.8 * var(--u));
+  font-size: calc(2.5 * var(--u));
 }
 .pbox .heart-timer {
   grid-column: 1 / -1;
