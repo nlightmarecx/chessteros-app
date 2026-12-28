@@ -54,6 +54,16 @@ export function loadPath(): PathProgress {
   return { unlocked: 0, solved: LEVELS.map(() => 0) };
 }
 
+/** Opens the path up to `level` (the starting level test). */
+export function unlockUpTo(level: number) {
+  const p = loadPath();
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...p, unlocked: Math.max(p.unlocked, level) }));
+  } catch {
+    /* ignore */
+  }
+}
+
 /** Records a clean solve; returns the new progress and whether the level was just completed. */
 export function recordSolve(p: PathProgress, level: number) {
   const solved = [...p.solved];

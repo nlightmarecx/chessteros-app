@@ -121,7 +121,7 @@ function NameEdit() {
 }
 
 /** The player's own box: name, Elo (the main number), level + XP, hearts. */
-export function PlayerBox({ rating, delta, showHearts = true }: { rating: number; delta?: number | null; showHearts?: boolean }) {
+export function PlayerBox({ rating, delta, showHearts = true }: { rating: number | string; delta?: number | null; showHearts?: boolean }) {
   const p = useProgress();
   const { level, into, need } = levelFromXp(p.xp);
   return (

@@ -6,6 +6,7 @@ import { SpeakerIcon } from '../components/Icons';
 import { isSoundOn, setSoundOn } from '../game/sound';
 import { speak } from '../game/voice';
 import { setLang, useLang, type Lang } from '../i18n/lang';
+import { needsPlacement } from '../game/placement';
 import { FIRST_LESSON, INTRO } from '../i18n/strings';
 
 const CONTINUE_AFTER_MS = 4000;
@@ -120,8 +121,9 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
         aria-hidden={!canContinue}
         onClick={() => {
           stop();
-          // the first lesson's line starts right away (this click lets the browser play it)
-          if (isSoundOn()) speak('lesson-1', FIRST_LESSON[lang], lang, { once: true });
+          // the first lesson's line starts right away (this click lets the browser play it);
+          // new players get the starting test first
+          if (isSoundOn() && !needsPlacement()) speak('lesson-1', FIRST_LESSON[lang], lang, { once: true });
           void goLandscape();
           onContinue();
         }}

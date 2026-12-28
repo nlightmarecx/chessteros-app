@@ -29,6 +29,9 @@ function save(s: RatingState) {
   }
 }
 
+/** The Elo from the starting level test. No puzzles counted yet, so it still moves fast. */
+export const setStartRating = (rating: number) => save({ rating, solved: 0, failed: 0 });
+
 /** Returns the new state and the rating change (rounded). */
 export function applyResult(state: RatingState, puzzleRating: number, won: boolean) {
   const games = state.solved + state.failed;
