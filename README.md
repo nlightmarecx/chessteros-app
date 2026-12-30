@@ -30,6 +30,8 @@ npm run deploy     # build and publish to GitHub Pages (gh-pages branch)
 - Draw offer (the other side accepts or declines), resign, and stepping back/forward through the moves (also with the ← → keys).
 - Whose move it is: the clock of the side to move glows, and its name plate shows a pulsing **TO MOVE** tag.
 - Click-to-move or drag-and-drop, with legal-move dots, last-move and check highlights.
+- **Pre-moves** (`game/premove.ts`): while waiting for the opponent, pick the next move; it is played at once if it is legal, otherwise dropped. A click or right click cancels it. In a Duel it uses one command, and never answers a "find the best move" stop.
+- **Arrows and circles** (`components/BoardDrawings.tsx`): right-click a square for a circle, right-drag for an arrow. Shift/Ctrl = red, Alt = blue, both = yellow. Draw it again to remove it, left-click to clear all. Shift + left button also draws.
 - **Puzzle path**: a Duolingo-style road of 15 levels, from Level 0 (Mate in 1, easiest) up to a grandmaster mix. Each level is a Lichess theme at a set difficulty. Solve 5 cleanly to unlock the next. Progress is saved in the browser (`modes/levels.ts`).
 - **Houses**: five house banners (Kyoto, Memphis, Athens, Oslo, Lyon) with points, rank and Join. Points are placeholders, and the house avatars are stand-ins.
 - **Clubs**: a search-engine-style directory of after-school clubs in Tbilisi (chess, robotics & STEAM, sports, arts & literature) with search, sort and two promoted "Ad" slots on top. Pick opens the details and a trial-lesson request (demo). Names and addresses are researched. Trainers, prices and ratings are placeholders (`modes/clubs.ts`).
