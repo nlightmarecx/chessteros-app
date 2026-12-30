@@ -9,11 +9,12 @@ import { useMoveSounds, useNote } from '../game/hooks';
 import { play } from '../game/sound';
 import { askEngine } from '../engine/client';
 import { evaluate } from '../engine/engine';
-import { SIDE_NAME } from '../assets/pieces';
+import { SIDE_NAME as SIDES } from '../assets/pieces';
 
 /** 'bot' isn't in the menu right now, but stays available (e.g. for a "play vs computer" Duel option). */
 export type PlayMode = 'duel' | 'bot';
 
+const SIDE_NAME = { w: SIDES.w.en, b: SIDES.b.en };
 const FIVE_MINUTES = 5 * 60 * 1000;
 const HUMAN: Color = 'w'; // in bot mode the player is White
 const BOT: Color = 'b';

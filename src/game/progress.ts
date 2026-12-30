@@ -3,6 +3,7 @@
 // in one record so every screen reads the same numbers. Components subscribe with useProgress().
 
 import { useSyncExternalStore } from 'react';
+import { t, type Text } from '../i18n/lang';
 
 const KEY = 'chessteros.progress.v1';
 
@@ -45,22 +46,22 @@ export function levelFromXp(total: number) {
 
 export interface Reward {
   level: number;
-  title: string;
-  detail: string;
+  title: Text;
+  detail: Text;
 }
 
 /** What each player level unlocks. Nothing is sold; everything is earned. */
 export const REWARDS: Reward[] = [
-  { level: 2, title: 'Your bot gets a cape', detail: 'A cape in your house colours for your Duel bot.' },
-  { level: 3, title: 'Green board theme', detail: 'A green and white board you can switch to.' },
-  { level: 4, title: 'Daily challenge', detail: 'One puzzle a day worth double XP.' },
-  { level: 5, title: 'Chokha outfit', detail: 'Your bot wears a chokha in house colours.' },
-  { level: 6, title: 'Bronze frame', detail: 'A bronze frame around your profile.' },
-  { level: 8, title: 'New piece set', detail: 'A second set of chess pieces.' },
-  { level: 10, title: 'Title: Knight', detail: 'Shown under your name, with a silver frame.' },
-  { level: 12, title: 'Victory dance', detail: 'Your bot celebrates after every win.' },
-  { level: 15, title: 'Armour of your house', detail: "Your bot wears armour from your house figure's era." },
-  { level: 20, title: 'Title: Master', detail: 'A gold frame, and housemates can spar with your bot.' },
+  { level: 2, title: { en: 'Your Hero gets a cape', ka: 'შენი გმირი მოსასხამს იღებს' }, detail: { en: 'A cape in your house colours.', ka: 'მოსასხამი შენი სახლის ფერებში.' } },
+  { level: 3, title: { en: 'Green board theme', ka: 'მწვანე დაფა' }, detail: { en: 'A green and white board you can switch to.', ka: 'მწვანე და თეთრი დაფა, რომელსაც აირჩევ.' } },
+  { level: 4, title: { en: 'Daily challenge', ka: 'დღის გამოწვევა' }, detail: { en: 'One puzzle a day worth double XP.', ka: 'დღეში ერთი ამოცანა ორმაგი XP-ით.' } },
+  { level: 5, title: { en: 'Chokha outfit', ka: 'ჩოხა' }, detail: { en: 'Your Hero wears a chokha in house colours.', ka: 'შენს გმირს სახლის ფერის ჩოხა აცვია.' } },
+  { level: 6, title: { en: 'Bronze frame', ka: 'ბრინჯაოს ჩარჩო' }, detail: { en: 'A bronze frame around your profile.', ka: 'ბრინჯაოს ჩარჩო შენი პროფილის გარშემო.' } },
+  { level: 8, title: { en: 'New piece set', ka: 'ახალი ფიგურები' }, detail: { en: 'A second set of chess pieces.', ka: 'ჭადრაკის ფიგურების მეორე ნაკრები.' } },
+  { level: 10, title: { en: 'Title: Knight', ka: 'წოდება: მხედარი' }, detail: { en: 'Shown under your name, with a silver frame.', ka: 'ჩანს შენი სახელის ქვეშ, ვერცხლის ჩარჩოთი.' } },
+  { level: 12, title: { en: 'Victory dance', ka: 'გამარჯვების ცეკვა' }, detail: { en: 'Your Hero celebrates after every win.', ka: 'შენი გმირი ყოველ მოგებას ზეიმობს.' } },
+  { level: 15, title: { en: 'Armour of your house', ka: 'შენი სახლის ჯავშანი' }, detail: { en: "Your Hero wears armour from your house figure's era.", ka: 'შენს გმირს შენი სახლის ეპოქის ჯავშანი აცვია.' } },
+  { level: 20, title: { en: 'Title: Master', ka: 'წოდება: ოსტატი' }, detail: { en: 'A gold frame, and housemates can spar with your Hero.', ka: 'ოქროს ჩარჩო, და თანასახლელებს შენს გმირთან ვარჯიში შეეძლებათ.' } },
 ];
 
 export const rewardFor = (level: number) => REWARDS.find((r) => r.level === level) ?? null;
@@ -191,26 +192,26 @@ export function recordPuzzleSolved(opts: { firstTry: boolean; puzzleRating: numb
   let xp = XP.solve;
   if (opts.firstTry) {
     xp += XP.firstTry;
-    lines.push(`First try +${XP.firstTry}`);
+    lines.push(t(`First try +${XP.firstTry}`, `პირველივე ცდაზე +${XP.firstTry}`));
   }
   const above = opts.puzzleRating - opts.playerRating;
   if (above > 0) {
     const b = Math.min(XP.hardBonusMax, Math.floor(above / XP.hardStep));
     if (b > 0) {
       xp += b;
-      lines.push(`Hard puzzle +${b}`);
+      lines.push(t(`Hard puzzle +${b}`, `რთული ამოცანა +${b}`));
     }
   }
   if (opts.practice) xp = Math.round(xp / 2);
   if (opts.levelDone) {
     xp += XP.levelComplete;
-    lines.push(`Level complete +${XP.levelComplete}`);
+    lines.push(t(`Level complete +${XP.levelComplete}`, `დონე დასრულდა +${XP.levelComplete}`));
   }
   const day = touchDay(p);
   p = day.p;
   if (day.bonus) {
     xp += day.bonus;
-    lines.push(`${p.days}-day streak +${day.bonus}`);
+    lines.push(t(`${p.days}-day streak +${day.bonus}`, `${p.days} დღე ზედიზედ +${day.bonus}`));
   }
   let heartWon = false;
   const streak = opts.firstTry ? p.streak + 1 : 0;
@@ -245,7 +246,7 @@ export function recordDuel(outcome: 'win' | 'draw' | 'loss'): Gain {
   const lines: string[] = [];
   if (day.bonus) {
     xp += day.bonus;
-    lines.push(`${p.days}-day streak +${day.bonus}`);
+    lines.push(t(`${p.days}-day streak +${day.bonus}`, `${p.days} დღე ზედიზედ +${day.bonus}`));
   }
   const d = today();
   p = { ...p, duels: { day: d, count: (p.duels.day === d ? p.duels.count : 0) + 1 } };
@@ -261,5 +262,5 @@ export function recordChallenge(): Gain {
   const before = levelFromXp(p.xp).level;
   const next = addXp(p, CHALLENGE_XP);
   commit(next);
-  return { xp: CHALLENGE_XP, lines: ['Best move found'], levelBefore: before, levelAfter: levelFromXp(next.xp).level };
+  return { xp: CHALLENGE_XP, lines: [t('Best move found', 'საუკეთესო სვლა იპოვე')], levelBefore: before, levelAfter: levelFromXp(next.xp).level };
 }

@@ -18,7 +18,8 @@ import { loadRating } from '../game/rating';
 import { duelsLeft, recordChallenge, recordDuel, RATED_DUELS_PER_DAY, useProgress, type Gain } from '../game/progress';
 import { GOAL, LEVELS, loadPath } from '../modes/levels';
 import { getMyHouse } from '../modes/houses';
-import { SIDE_NAME } from '../assets/pieces';
+import { useLang, useT, type T, type Text } from '../i18n/lang';
+import { kaSide, SIDE_NAME } from '../assets/pieces';
 
 /**
  * Duel: the player doesn't move pieces. Their character bot plays, at a strength set by how
@@ -37,21 +38,32 @@ function style(power: number) {
   return { depth: 3, noise: 0 };
 }
 
-const DUEL_TABS: [PanelTab, string][] = [
-  ['map', 'Your Hero'],
-  ['moves', 'Notation'],
+const DUEL_TABS: [PanelTab, Text][] = [
+  ['map', { en: 'Your Hero', ka: 'შენი გმირი' }],
+  ['moves', { en: 'Notation', ka: 'ნოტაცია' }],
 ];
 
-const RIVAL_NAMES = ['Tamar', 'Davit', 'Medea', 'Amirani', 'Nino', 'Erekle', 'Ketevan', 'Giorgi'];
+/** `ka` has its ending: "of Tamar" */
+const RIVAL_NAMES: Text[] = [
+  { en: 'Tamar', ka: 'თამარის' },
+  { en: 'Davit', ka: 'დავითის' },
+  { en: 'Medea', ka: 'მედეას' },
+  { en: 'Amirani', ka: 'ამირანის' },
+  { en: 'Nino', ka: 'ნინოს' },
+  { en: 'Erekle', ka: 'ერეკლეს' },
+  { en: 'Ketevan', ka: 'ქეთევანის' },
+  { en: 'Giorgi', ka: 'გიორგის' },
+];
+const heroOf = (name: Text): Text => ({ en: `${name.en}'s Hero`, ka: `${name.ka} გმირი` });
 const MAX_PLIES = 160; // a watched game shouldn't run forever: after this the position is judged
 const STEP_MS = 750;
 
 /** Theme groups shown as the bot's skills, from the puzzle path's levels. */
-const SKILLS: { name: string; noun: string; angles: string[] }[] = [
-  { name: 'Checkmates', noun: 'checkmate', angles: ['mateIn1', 'mateIn2', 'mateIn3', 'backRankMate'] },
-  { name: 'Tactics', noun: 'tactics', angles: ['fork', 'pin', 'skewer', 'discoveredAttack', 'deflection'] },
-  { name: 'Material', noun: 'winning-material', angles: ['hangingPiece', 'sacrifice'] },
-  { name: 'Endgames', noun: 'endgame', angles: ['endgame', 'mix'] },
+const SKILLS: { name: Text; noun: Text; angles: string[] }[] = [
+  { name: { en: 'Checkmates', ka: 'შამათები' }, noun: { en: 'checkmate', ka: 'შამათის' }, angles: ['mateIn1', 'mateIn2', 'mateIn3', 'backRankMate'] },
+  { name: { en: 'Tactics', ka: 'ტაქტიკა' }, noun: { en: 'tactics', ka: 'ტაქტიკის' }, angles: ['fork', 'pin', 'skewer', 'discoveredAttack', 'deflection'] },
+  { name: { en: 'Material', ka: 'ფიგურების მოგება' }, noun: { en: 'winning-material', ka: 'ფიგურების მოგების' }, angles: ['hangingPiece', 'sacrifice'] },
+  { name: { en: 'Endgames', ka: 'ენდშპილი' }, noun: { en: 'endgame', ka: 'ენდშპილის' }, angles: ['endgame', 'mix'] },
 ];
 
 function skillLevels() {
@@ -69,7 +81,7 @@ function skillLevels() {
 interface Match {
   you: Color;
   yourPower: number;
-  rival: { name: string; power: number };
+  rival: { name: Text; power: number };
   rated: boolean;
 }
 
@@ -116,6 +128,8 @@ interface Challenge {
 }
 
 export function DuelScreen({ onTrain }: { onTrain: () => void }) {
+  const lang = useLang();
+  const t = useT();
   const game = useChessGame({ timeMs: null });
   const progress = useProgress();
   const { hero } = useHero();
@@ -203,7 +217,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
       askEngine(liveFen, 3, 0).then((r) => {
         if (cancelled || !r.move) return;
         const bestSan = new Chess(liveFen).move(r.move).san;
-        setChallengeTargets((t) => t.slice(1));
+        setChallengeTargets((c) => c.slice(1));
         setChallengeScore((c) => ({ ...c, asked: c.asked + 1 }));
         setChallenge({ fen: liveFen, best: r.move, bestSan, bestScore: r.score, answered: false });
         setBanner((b) => b + 1);
@@ -283,13 +297,13 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
         if (ok) {
           const xp = match.rated ? recordChallenge().xp : 0;
           setChallengeScore((c) => ({ ...c, right: c.right + 1, xp: c.xp + xp }));
-          flash(xp ? `Great move! +${xp} XP` : 'Great move!');
+          flash(t('Great move!', 'შესანიშნავი სვლაა!') + (xp ? ` +${xp} XP` : ''));
           window.setTimeout(() => {
             setMark(null);
             setChallenge(null);
           }, 1200);
         } else {
-          flash(`Not quite. The best move was ${ch.bestSan}.`, 3200);
+          flash(t(`Not quite. The best move was ${ch.bestSan}.`, `მთლად ასე არა. საუკეთესო სვლა იყო ${ch.bestSan}.`), 3200);
           window.setTimeout(() => {
             undoLast();
             move(ch.best);
@@ -308,7 +322,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
       if (!m) return play('error');
       setPlan(null);
       setCommands((c) => c - 1);
-      flash(`Command! Your Hero plays ${m.san}.`);
+      flash(t(`Command! Your Hero plays ${m.san}.`, `ბრძანებაა! შენი გმირი თამაშობს ${m.san}.`));
     }
   };
 
@@ -330,22 +344,22 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   if (phase === 'ready')
     says =
       left > 0
-        ? `Your Hero is ready, Elo ${power}. Press Find match and watch it play!`
-        : `No rated Duels left today. You can still watch practice matches, or train on puzzles.`;
+        ? t(`Your Hero is ready, Elo ${power}. Press Find match and watch it play!`, `შენი გმირი მზადაა, Elo ${power}. დააჭირე „მეტოქის პოვნას“ და უყურე თამაშს!`)
+        : t('No rated Duels left today. You can still watch practice matches, or train on puzzles.', 'დღეს რეიტინგული დუელები აღარ დარჩა. შეგიძლია სავარჯიშო თამაშებს უყურო ან ამოცანებზე ივარჯიშო.');
   else if (phase === 'playing' && match) {
     if (note) says = note;
-    else if (paused) says = 'Paused. Press Resume to keep watching.';
-    else if (challenge) says = `Stop! Find the best move for ${SIDE_NAME[match.you]}.`;
+    else if (paused) says = t('Paused. Press Resume to keep watching.', 'შეჩერებულია. გასაგრძელებლად დააჭირე „გაგრძელებას“.');
+    else if (challenge) says = t(`Stop! Find the best move for ${SIDE_NAME[match.you].en}.`, `შეჩერდი! იპოვე საუკეთესო სვლა ${kaSide(match.you, 'ისთვის')}.`);
     else if (plan)
       says =
         commands > 0
-          ? `Your Hero wants ${plan.san}. Move a piece to command a different move (${commands} left).`
-          : `Your Hero plays ${plan.san}. No commands left this game.`;
-    else if (game.inCheck) says = 'Check!';
-    else says = `${heroTurn ? 'Your Hero' : `${match.rival.name}'s Hero`} is thinking…`;
-  } else says = resultLine(result, match);
+          ? t(`Your Hero wants ${plan.san}. Move a piece to command a different move (${commands} left).`, `შენს გმირს ${plan.san} უნდა. სხვა სვლა რომ უბრძანო, გადაადგილე ფიგურა (დარჩა ${commands}).`)
+          : t(`Your Hero plays ${plan.san}. No commands left this game.`, `შენი გმირი თამაშობს ${plan.san}. ამ თამაშში ბრძანებები აღარ დარჩა.`);
+    else if (game.inCheck) says = t('Check!', 'ქიში!');
+    else says = heroTurn ? t('Your Hero is thinking…', 'შენი გმირი ფიქრობს…') : t(`${heroOf(match.rival.name).en} is thinking…`, `${heroOf(match.rival.name).ka} ფიქრობს…`);
+  } else says = resultLine(result, match, t);
 
-  const plates = match ?? { you: 'w' as Color, rival: { name: 'Rival', power: 0 }, yourPower: power, rated: true };
+  const plates = match ?? { you: 'w' as Color, rival: { name: { en: 'Rival', ka: 'მეტოქის' }, power: 0 }, yourPower: power, rated: true };
   const other: Color = plates.you === 'w' ? 'b' : 'w';
   const tipSkill = skills.filter((s) => s.train != null).sort((a, b) => a.solved / a.max - b.solved / b.max)[0];
   const playerCanMove = phase === 'playing' && !paused && ((challenge && !challenge.answered) || (plan && commands > 0));
@@ -354,23 +368,23 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
 
   return (
     <>
-      <aside className="path-col bot-col" aria-label="Your Hero">
+      <aside className="path-col bot-col" aria-label={t('Your Hero', 'შენი გმირი')}>
         <PanelTabs tab={tab} onTab={setTab} tabs={DUEL_TABS} />
         {tab === 'map' ? (
           <div className="bot-card">
             <div className="bot-portrait" style={house ? { ['--house' as string]: house.text } : undefined}>
               <HeroFigure hero={hero} bust />
             </div>
-            <h2 className="bot-name">{house ? `${house.name}'s champion` : 'Your Hero'}</h2>
+            <h2 className="bot-name">{house ? t(`${house.name.en}'s champion`, `${house.kaOf} სახლის ჩემპიონი`) : t('Your Hero', 'შენი გმირი')}</h2>
             <div className="bot-power">
               <span>Elo</span>
               <b>{power}</b>
             </div>
-            <p className="bot-hint">Solve puzzles to make your Hero stronger.</p>
+            <p className="bot-hint">{t('Solve puzzles to make your Hero stronger.', 'ამოხსენი ამოცანები და გააძლიერე გმირი.')}</p>
             <ul className="bot-skills">
               {skills.map((s) => (
-                <li key={s.name}>
-                  <span>{s.name}</span>
+                <li key={s.name.en}>
+                  <span>{s.name[lang]}</span>
                   <div className="bot-skill-bar">
                     <i style={{ width: `${(100 * s.solved) / s.max}%` }} />
                   </div>
@@ -378,20 +392,20 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
               ))}
             </ul>
             <div className="hero-setting">
-              <span>Pre-move wait</span>
+              <span>{t('Pre-move wait', 'ლოდინი სვლამდე')}</span>
               <div className="stepper">
-                <button onClick={() => changePremove(-1)} disabled={premoveSec <= 0} aria-label="Shorter wait">
+                <button onClick={() => changePremove(-1)} disabled={premoveSec <= 0} aria-label={t('Shorter wait', 'ნაკლები ლოდინი')}>
                   −
                 </button>
-                <b>{premoveSec ? `${premoveSec}s` : 'Off'}</b>
-                <button onClick={() => changePremove(1)} disabled={premoveSec >= MAX_PREMOVE_SEC} aria-label="Longer wait">
+                <b>{premoveSec ? `${premoveSec}${t('s', 'წმ')}` : t('Off', 'არა')}</b>
+                <button onClick={() => changePremove(1)} disabled={premoveSec >= MAX_PREMOVE_SEC} aria-label={t('Longer wait', 'მეტი ლოდინი')}>
                   +
                 </button>
               </div>
             </div>
             <div className="hero-setting">
-              <span>Commands</span>
-              <span className="commands" aria-label={`${commands} of ${COMMANDS_PER_GAME} commands left`}>
+              <span>{t('Commands', 'ბრძანებები')}</span>
+              <span className="commands" aria-label={t(`${commands} of ${COMMANDS_PER_GAME} commands left`, `დარჩა ${commands} ბრძანება ${COMMANDS_PER_GAME}-დან`)}>
                 {Array.from({ length: COMMANDS_PER_GAME }, (_, i) => (
                   <i key={i} className={i < commands ? 'command-on' : ''}>
                     ⚡
@@ -400,10 +414,10 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
               </span>
             </div>
             <p className="bot-duels">
-              Rated Duels today: <b>{left}</b> of {RATED_DUELS_PER_DAY} left
+              {t('Rated Duels left today:', 'დღეს დარჩენილი დუელები:')} <b>{left}</b> / {RATED_DUELS_PER_DAY}
             </p>
             <button className="wood-btn" onClick={onTrain}>
-              Train on puzzles
+              {t('Train on puzzles', 'ივარჯიშე ამოცანებზე')}
             </button>
           </div>
         ) : (
@@ -416,14 +430,14 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
       <LeftColumn
         top={{
           color: other,
-          name: match ? `${match.rival.name}'s Hero` : 'Rival Hero',
-          body: <SideChip color={other} label={match ? `${SIDE_NAME[other]} · ${match.rival.power}` : SIDE_NAME[other]} />,
+          name: heroOf(plates.rival.name)[lang],
+          body: <SideChip color={other} label={SIDE_NAME[other][lang] + (match ? ` · ${match.rival.power}` : '')} />,
           toMove: phase === 'playing' && turn === other,
           ticking: false,
         }}
         bottom={{
           color: plates.you,
-          name: `Your Hero · ${SIDE_NAME[plates.you]}`,
+          name: `${t('Your Hero', 'შენი გმირი')} · ${SIDE_NAME[plates.you][lang]}`,
           body: <PlayerHud showHearts={false} />,
           toMove: phase === 'playing' && turn === plates.you,
           you: true,
@@ -449,15 +463,15 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
           <SideBanner
             key={banner}
             color={match.you}
-            text={challenge ? 'Find the best move!' : `Your Hero plays ${SIDE_NAME[match.you]}`}
+            text={challenge ? t('Find the best move!', 'იპოვე საუკეთესო სვლა!') : t(`Your Hero plays ${SIDE_NAME[match.you].en}`, `შენი გმირი ${kaSide(match.you, 'ით')} თამაშობს`)}
           />
         )}
         {plan && (
           <div className={`premove-pill${commands > 0 ? '' : ' premove-pill-locked'}`} role="status">
             <span>
-              Hero plays <b>{plan.san}</b>
+              {t('Hero plays', 'გმირის სვლა')} <b>{plan.san}</b>
             </span>
-            <span className="premove-time">{planLeft.toFixed(1)}s</span>
+            <span className="premove-time">{planLeft.toFixed(1)}{t('s', 'წმ')}</span>
             <i style={{ width: `${(100 * planLeft) / Math.max(1, premoveSec)}%` }} />
           </div>
         )}
@@ -465,7 +479,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
         {phase === 'playing' && (
           <div className="duel-btns">
             <button className="wood-btn" onClick={togglePause} disabled={fast} aria-pressed={paused}>
-              {paused ? '▶ Resume' : '❚❚ Pause'}
+              {paused ? `▶ ${t('Resume', 'გაგრძელება')}` : `❚❚ ${t('Pause', 'პაუზა')}`}
             </button>
             <button
               className="wood-btn"
@@ -477,21 +491,21 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
               }}
               disabled={fast || (!!challenge && !challenge.answered)}
             >
-              {fast ? 'Skipping…' : 'Skip to the end'}
+              {fast ? t('Skipping…', 'გადავდივარ…') : t('Skip to the end', 'ბოლოში გადასვლა')}
             </button>
           </div>
         )}
       </main>
 
       <Controls
-        side={{ color: plates.you, top: 'Your Hero is' }}
+        side={{ color: plates.you, top: t('Your Hero is', 'შენი გმირი') }}
         onDraw={() => {}}
         onResign={() => {}}
         onPrev={() => game.setView(game.view - 1)}
         onNext={() => game.setView(game.view + 1)}
         onHint={() => {}}
         onNextAction={findMatch}
-        nextLabel={phase === 'playing' ? 'Playing…' : left > 0 ? 'Find match' : 'Practice match'}
+        nextLabel={phase === 'playing' ? t('Playing…', 'თამაში…') : left > 0 ? t('Find match', 'მეტოქის პოვნა') : t('Practice match', 'სავარჯიშო')}
         canDraw={false}
         canResign={false}
         canPrev={game.view > 0}
@@ -501,27 +515,28 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
 
       {showResult && match && result && (
         <Dialog
-          title={result.winner == null ? 'Draw' : result.winner === match.you ? 'Your Hero won!' : 'Your Hero lost'}
+          title={result.winner == null ? t('Draw', 'ყაიმი') : result.winner === match.you ? t('Your Hero won!', 'შენმა გმირმა მოიგო!') : t('Your Hero lost', 'შენმა გმირმა წააგო')}
           actions={[
-            ...(result.winner !== match.you && tipSkill ? [{ label: 'Train on puzzles', primary: true, onClick: onTrain }] : []),
-            { label: left > 0 ? 'Next match' : 'Practice match', primary: result.winner === match.you || !tipSkill, onClick: findMatch },
-            { label: 'Review', onClick: () => setShowResult(false) },
+            ...(result.winner !== match.you && tipSkill ? [{ label: t('Train on puzzles', 'ივარჯიშე ამოცანებზე'), primary: true, onClick: onTrain }] : []),
+            { label: left > 0 ? t('Next match', 'შემდეგი თამაში') : t('Practice match', 'სავარჯიშო'), primary: result.winner === match.you || !tipSkill, onClick: findMatch },
+            { label: t('Review', 'გადახედვა'), onClick: () => setShowResult(false) },
           ]}
         >
-          <p>{resultLine(result, match)}</p>
+          <p>{resultLine(result, match, t)}</p>
           {challengeScore.asked > 0 && (
             <p>
-              Best moves found: <b>{challengeScore.right}</b> of {challengeScore.asked}
+              {t('Best moves found:', 'ნაპოვნი საუკეთესო სვლები:')} <b>{challengeScore.right}</b> / {challengeScore.asked}
             </p>
           )}
           {gain ? (
-            <p className="duel-xp">+{gain.xp + challengeScore.xp} XP for you and your house</p>
+            <p className="duel-xp">+{gain.xp + challengeScore.xp} XP {t('for you and your house', 'შენ და შენს სახლს')}</p>
           ) : (
-            <p className="duel-xp">Practice match: no XP.</p>
+            <p className="duel-xp">{t('Practice match: no XP.', 'სავარჯიშო თამაში: XP არ გემატება.')}</p>
           )}
           {result.winner !== match.you && tipSkill && (
             <p className="duel-tip">
-              Tip: your Hero's weakest skill is <b>{tipSkill.name}</b>. Solve {tipSkill.noun} puzzles to make it stronger.
+              {t("Tip: your Hero's weakest skill is", 'რჩევა: შენი გმირის ყველაზე სუსტი მხარეა')} <b>{tipSkill.name[lang]}</b>.{' '}
+              {t(`Solve ${tipSkill.noun.en} puzzles to make it stronger.`, `ამოხსენი ${tipSkill.noun.ka} ამოცანები, რომ გააძლიერო.`)}
             </p>
           )}
         </Dialog>
@@ -530,18 +545,20 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   );
 }
 
-function resultLine(r: GameResult | null, m: Match | null) {
+function resultLine(r: GameResult | null, m: Match | null, t: T) {
   if (!r || !m) return '';
   const how: Record<GameResult['reason'], string> = {
-    checkmate: 'by checkmate',
-    stalemate: 'by stalemate',
-    repetition: 'by repetition',
-    insufficient: 'with too few pieces left',
-    'fifty-move': 'by the 50-move rule',
-    agreement: 'on points (the game ran long and was even)',
-    resignation: 'on points (the game ran long)',
-    timeout: 'on time',
+    checkmate: t('by checkmate', 'შამათით'),
+    stalemate: t('by stalemate', 'პატით'),
+    repetition: t('by repetition', 'პოზიციის გამეორებით'),
+    insufficient: t('with too few pieces left', 'რადგან ფიგურები აღარ ეყოთ'),
+    'fifty-move': t('by the 50-move rule', '50 სვლის წესით'),
+    agreement: t('on points (the game ran long and was even)', 'ქულებით (თამაში გაგრძელდა და თანაბარი იყო)'),
+    resignation: t('on points (the game ran long)', 'ქულებით (თამაში გაგრძელდა)'),
+    timeout: t('on time', 'დროით'),
   };
-  if (r.winner == null) return `Draw ${how[r.reason]}.`;
-  return r.winner === m.you ? `Your Hero beat ${m.rival.name} ${how[r.reason]}!` : `${m.rival.name}'s Hero won ${how[r.reason]}.`;
+  if (r.winner == null) return t(`Draw ${how[r.reason]}.`, `ყაიმი ${how[r.reason]}.`);
+  return r.winner === m.you
+    ? t(`Your Hero beat ${m.rival.name.en} ${how[r.reason]}!`, `შენმა გმირმა ${m.rival.name.ka} გმირს მოუგო ${how[r.reason]}!`)
+    : t(`${m.rival.name.en}'s Hero won ${how[r.reason]}.`, `${m.rival.name.ka} გმირმა მოიგო ${how[r.reason]}.`);
 }

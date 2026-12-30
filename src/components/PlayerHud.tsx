@@ -1,3 +1,4 @@
+import { useT } from '../i18n/lang';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { MAX_HEARTS, levelFromXp, nextHeartIn, useProgress } from '../game/progress';
 
@@ -18,31 +19,33 @@ function useNow(active: boolean) {
 }
 
 export function Hearts({ compact = false }: { compact?: boolean }) {
+  const t = useT();
   const p = useProgress();
   const refilling = p.hearts < MAX_HEARTS;
   const now = useNow(refilling);
   const wait = nextHeartIn(p, now);
   return (
-    <div className={`hearts${compact ? ' hearts-compact' : ''}`} aria-label={`${p.hearts} of ${MAX_HEARTS} hearts`}>
+    <div className={`hearts${compact ? ' hearts-compact' : ''}`} aria-label={t(`${p.hearts} of ${MAX_HEARTS} hearts`, `${p.hearts} გული ${MAX_HEARTS}-დან`)}>
       {Array.from({ length: MAX_HEARTS }, (_, i) => (
         <span key={i} className={`heart${i < p.hearts ? ' heart-full' : ''}`} aria-hidden>
           ♥
         </span>
       ))}
-      {wait != null && <span className="heart-timer">+1 in {mmss(wait)}</span>}
+      {wait != null && <span className="heart-timer">{t(`+1 in ${mmss(wait)}`, `+1: ${mmss(wait)}`)}</span>}
     </div>
   );
 }
 
 /** The player's one big number: level badge + XP bar, with hearts underneath. */
 export function PlayerHud({ showHearts = true }: { showHearts?: boolean }) {
+  const t = useT();
   const p = useProgress();
   const { level, into, need } = levelFromXp(p.xp);
   return (
     <div className="hud">
       <div className="hud-row">
-        <div className="hud-level" aria-label={`Level ${level}`}>
-          <span className="hud-level-word">LVL</span>
+        <div className="hud-level" aria-label={`${t('Level', 'დონე')} ${level}`}>
+          <span className="hud-level-word">{t('LVL', 'დონე')}</span>
           <b>{level}</b>
         </div>
         <div className="hud-xp">
@@ -70,6 +73,7 @@ const loadName = () => {
 
 /** The player's name with a pencil to change it. Saved on this device. */
 export function NameEdit() {
+  const t = useT();
   const [name, setName] = useState(loadName);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -100,20 +104,20 @@ export function NameEdit() {
           className="pbox-input"
           value={draft}
           maxLength={18}
-          placeholder="Username"
-          aria-label="Your name"
+          placeholder={t('Username', 'სახელი')}
+          aria-label={t('Your name', 'შენი სახელი')}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
         />
-        <button type="submit" className="pbox-icon pbox-save" aria-label="Save name" title="Save">
+        <button type="submit" className="pbox-icon pbox-save" aria-label={t('Save name', 'სახელის შენახვა')} title={t('Save', 'შენახვა')}>
           ✓
         </button>
       </form>
     );
   return (
     <div className="pbox-name">
-      <span className={name ? 'pbox-name-text' : 'pbox-name-text pbox-name-empty'}>{name || 'Username'}</span>
-      <button type="button" className="pbox-icon" onClick={start} aria-label="Edit name" title="Edit name">
+      <span className={name ? 'pbox-name-text' : 'pbox-name-text pbox-name-empty'}>{name || t('Username', 'სახელი')}</span>
+      <button type="button" className="pbox-icon" onClick={start} aria-label={t('Edit name', 'სახელის შეცვლა')} title={t('Edit name', 'სახელის შეცვლა')}>
         ✎
       </button>
     </div>
@@ -122,6 +126,7 @@ export function NameEdit() {
 
 /** The player's own box: name, Elo (the main number), level + XP, hearts. */
 export function PlayerBox({ rating, delta, showHearts = true }: { rating: number | string; delta?: number | null; showHearts?: boolean }) {
+  const t = useT();
   const p = useProgress();
   const { level, into, need } = levelFromXp(p.xp);
   return (
@@ -133,8 +138,8 @@ export function PlayerBox({ rating, delta, showHearts = true }: { rating: number
           <b>{rating}</b>
           {delta != null && delta !== 0 && <i className={delta > 0 ? 'pbox-up' : 'pbox-down'}>{delta > 0 ? `+${delta}` : delta}</i>}
         </div>
-        <div className="hud-level" aria-label={`Level ${level}`}>
-          <span className="hud-level-word">LVL</span>
+        <div className="hud-level" aria-label={`${t('Level', 'დონე')} ${level}`}>
+          <span className="hud-level-word">{t('LVL', 'დონე')}</span>
           <b>{level}</b>
         </div>
         {showHearts && <Hearts />}

@@ -2,24 +2,25 @@ import { useEffect, useState } from 'react';
 import padSettings from '../assets/game/pad-settings.webp';
 import padSettingsOn from '../assets/game/pad-settings-on.webp';
 import { isSoundOn, play, setSoundOn } from '../game/sound';
-import { setLang, useLang } from '../i18n/lang';
-import { LANGUAGE } from '../i18n/strings';
+import { useT } from '../i18n/lang';
 import { resetProgress } from '../game/reset';
 import { Dialog } from './Dialog';
 import { SpeakerIcon } from './Icons';
-import { PadArt } from './PadArt';
+import { LangSwitch } from './LangSwitch';
 
 export function SettingsButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+  const t = useT();
   return (
-    <button className={`settings-pad${open ? ' pad-on' : ''}`} onClick={onClick} aria-label="Settings" aria-haspopup="dialog">
-      <PadArt pad={{ art: padSettings, artOn: padSettingsOn }} />
+    <button className={`settings-pad${open ? ' pad-on' : ''}`} onClick={onClick} aria-label={t('Settings', 'პარამეტრები')} aria-haspopup="dialog">
+      <img className="pad-art" src={padSettings} alt="" draggable={false} />
+      <img className="pad-art-on" src={padSettingsOn} alt="" draggable={false} />
     </button>
   );
 }
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [sound, setSound] = useState(isSoundOn);
-  const lang = useLang();
+  const t = useT();
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -38,41 +39,35 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   if (confirming)
     return (
       <Dialog
-        title="Start from zero?"
+        title={t('Start from zero?', 'თავიდან დავიწყოთ?')}
         actions={[
-          { label: 'Keep my progress', onClick: () => setConfirming(false), primary: true },
-          { label: 'Start over', onClick: resetProgress },
+          { label: t('Keep my progress', 'არა, დამიტოვე პროგრესი'), onClick: () => setConfirming(false), primary: true },
+          { label: t('Start over', 'თავიდან დაწყება'), onClick: resetProgress },
         ]}
       >
-        <p className="reset-text">Your Elo, XP, hearts, map levels and house points go back to the start, and you take the starting test again. This can't be undone.</p>
+        <p className="reset-text">{t('Your Elo, XP, hearts, map levels and house points go back to the start, and you take the starting test again. This can\'t be undone.', 'შენი Elo, XP, გულები, რუკის დონეები და სახლის ქულები საწყისზე დაბრუნდება და საწყის ტესტს თავიდან გაივლი. ამას ვეღარ გააუქმებ.')}</p>
       </Dialog>
     );
 
   return (
-    <Dialog title="Settings" actions={[{ label: 'Done', onClick: onClose, primary: true }]}>
+    <Dialog title={t('Settings', 'პარამეტრები')} actions={[{ label: t('Done', 'მზადაა'), onClick: onClose, primary: true }]}>
       <button className="setting-row" role="switch" aria-checked={sound} onClick={toggleSound}>
         <SpeakerIcon on={sound} className="setting-icon" />
-        <span>Sound</span>
+        <span>{t('Sound', 'ხმა')}</span>
         <span className="setting-switch" aria-hidden />
       </button>
       <div className="setting-row">
         <span className="setting-icon setting-lang" aria-hidden>
           Aა
         </span>
-        <span>{LANGUAGE[lang]}</span>
-        <div className="lang-switch" role="group" aria-label={LANGUAGE[lang]}>
-          {(['en', 'ka'] as const).map((l) => (
-            <button key={l} className={lang === l ? 'lang-on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>
-              {l === 'en' ? 'EN' : 'ქარ'}
-            </button>
-          ))}
-        </div>
+        <span>{t('Language', 'ენა')}</span>
+        <LangSwitch />
       </div>
       <button className="setting-row" onClick={() => setConfirming(true)}>
         <span className="setting-icon setting-reset" aria-hidden>
           ↺
         </span>
-        <span>Start over</span>
+        <span>{t('Start over', 'თავიდან დაწყება')}</span>
       </button>
     </Dialog>
   );

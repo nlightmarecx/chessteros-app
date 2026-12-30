@@ -7,6 +7,8 @@ export const ROTATE: Text = {
 };
 
 export const FULLSCREEN: Text = { en: 'Full screen', ka: 'სრულ ეკრანზე' };
+/** Over the player's colour in the right panel: "Best move for / White". */
+export const BEST_MOVE: Text = { en: 'Best move for', ka: 'შენი ფერი' };
 export const LANGUAGE: Text = { en: 'Language', ka: 'ენა' };
 
 /** The starting level test for new players. */
