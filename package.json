@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "assets": "node scripts/process-assets.mjs",
     "check:puzzles": "node scripts/check-puzzles.ts",
+    "check:pictures": "node scripts/check-pictures.mjs",
     "deploy": "bash scripts/deploy-pages.sh"
   },
   "dependencies": {

@@ -36,9 +36,18 @@ npm run deploy     # build and publish to GitHub Pages (gh-pages branch)
 - **Puzzle path**: a Duolingo-style road of 15 levels, from Level 0 (Mate in 1, easiest) up to a grandmaster mix. Each level is a Lichess theme at a set difficulty. Solve 5 cleanly to unlock the next. Progress is saved in the browser (`modes/levels.ts`).
 - **Your Hero** (`hero/`): the tab next to Progress. The player's name, Elo, level, XP and coins (1 per 10 XP), and a hero they build: gender, race, skin, face, hair, beard, hair color and height, in plain stone age clothes. The hero is drawn as SVG from the saved choices and also stands in Duel.
 - **Houses**: five house banners (Kyoto, Memphis, Athens, Oslo, Lyon) with points, rank and Join. Points are placeholders, and the house avatars are stand-ins.
+- **Laboratory** (`lab/`, `picture-server/`): the player describes a chess piece in Georgian or English and gets 4 pictures of it, all in one style. The steps after that (3D, mold, print, cast) are still a concept with one sample tower. 5 drawings a day per browser.
 - **Clubs**: a search-engine-style directory of after-school clubs in Tbilisi (chess, robotics & STEAM, sports, arts & literature) with search, sort and two promoted "Ad" slots on top. Pick opens the details and a trial-lesson request (demo). Names and addresses are researched. Trainers, prices and ratings are placeholders (`modes/clubs.ts`).
 - A small alpha-beta engine (Web Worker) powers the Duel hint. A "vs bot" mode is ready but not in the menu yet (`<GameScreen mode="bot" />`).
 - Sound toggle (synthesised sounds, remembered between visits). Shows a "rotate your device" screen in portrait on phones and tablets.
+
+## Picture server
+
+`picture-server/worker.js` is a Cloudflare Worker that draws the Laboratory's pictures with Workers AI. A text model first turns the player's words into a safe English description; the common look is the `STYLE` text in that file. Nothing is stored. On Cloudflare's free plan it stops at the daily limit (about 22 drawings of 4 pictures) and never bills.
+
+- Publish: `cd picture-server && npx wrangler deploy`, or paste `worker.js` in the Cloudflare dashboard and add the bindings from `wrangler.toml`.
+- Connect: put its address in `.env.production` as `VITE_PICTURE_SERVER=https://...`. Without it the Laboratory shows only its sample pictures.
+- Test: `npm run check:pictures` (uses stand-ins, costs nothing).
 
 ## Layout
 
