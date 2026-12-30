@@ -1,3 +1,4 @@
+import { useT } from '../i18n/lang';
 import type { ReactNode } from 'react';
 import type { Color } from 'chess.js';
 import { Clock } from './Clock';
@@ -20,9 +21,10 @@ export interface PlateProps {
 }
 
 function Plate({ p, position }: { p: PlateProps; position: 'top' | 'bottom' }) {
+  const t = useT();
   const caption = (
     <div className={`plate-caption${p.toMove ? ' plate-to-move' : ''}${p.you ? ` plate-you plate-you-${p.color}` : ''}`}>
-      {p.color && <span className={`side-dot side-${p.color}${p.toMove ? ' side-dot-turn' : ''}`} title={p.toMove ? 'to move' : undefined} />}
+      {p.color && <span className={`side-dot side-${p.color}${p.toMove ? ' side-dot-turn' : ''}`} title={p.toMove ? t('to move', 'მისი სვლაა') : undefined} />}
       <span className="plate-name">{p.name}</span>
       {p.rating != null && <span className="plate-rating">{p.rating}</span>}
     </div>

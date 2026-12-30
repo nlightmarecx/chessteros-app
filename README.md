@@ -77,3 +77,7 @@ The whole UI sits on a fixed 16:9 stage that scales to fit the window. All sizes
 - Puzzles: themes and difficulty filters, streaks, and a server-side rating once accounts exist.
 - Houses / Clubs / online Duel: accounts plus a realtime backend (e.g. Supabase or a WebSocket server), with chat and challenges.
 - Your Hero: a shop where coins buy new clothes.
+
+## Languages
+
+The whole app is in Georgian (the default) and English; the switch is at the foot of the menu and in Settings. In a component: `const t = useT()` and `t('Done', 'მზადაა')`. For data: a `Text` field (`{ en, ka }`) read with `[lang]`. Every new text needs both. The menu buttons have their word in the picture, so a new one needs a `-ka` version too.

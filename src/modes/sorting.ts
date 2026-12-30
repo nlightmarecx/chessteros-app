@@ -1,3 +1,4 @@
+import type { Text } from '../i18n/lang';
 import { HOUSES, type House } from './houses';
 
 /**
@@ -5,45 +6,45 @@ import { HOUSES, type House } from './houses';
  * Ties go to the smaller house, so houses stay a similar size (like school sorting).
  */
 export interface SortQuestion {
-  q: string;
-  answers: { text: string; houses: string[] }[];
+  q: Text;
+  answers: { text: Text; houses: string[] }[];
 }
 
 export const SORT_QUESTIONS: SortQuestion[] = [
   {
-    q: 'Your opponent attacks your queen. What do you do?',
+    q: { en: 'Your opponent attacks your queen. What do you do?', ka: 'მოწინააღმდეგე შენს ლაზიერს უტევს. რას იზამ?' },
     answers: [
-      { text: 'Attack back, even harder', houses: ['vazha', 'ilia'] },
-      { text: 'Calmly guard everything', houses: ['ekvtime'] },
-      { text: 'Set a sneaky trap', houses: ['saba'] },
-      { text: 'Look at the whole board first', houses: ['vakhushti'] },
+      { text: { en: 'Attack back, even harder', ka: 'კიდევ უფრო ძლიერად შევუტევ' }, houses: ['vazha', 'ilia'] },
+      { text: { en: 'Calmly guard everything', ka: 'მშვიდად დავიცავ ყველაფერს' }, houses: ['ekvtime'] },
+      { text: { en: 'Set a sneaky trap', ka: 'ეშმაკურ ხაფანგს დავუგებ' }, houses: ['saba'] },
+      { text: { en: 'Look at the whole board first', ka: 'ჯერ მთელ დაფას დავათვალიერებ' }, houses: ['vakhushti'] },
     ],
   },
   {
-    q: 'Which piece is most like you?',
+    q: { en: 'Which piece is most like you?', ka: 'რომელი ფიგურა გგავს ყველაზე მეტად?' },
     answers: [
-      { text: 'The knight: jumps where nobody expects', houses: ['vazha'] },
-      { text: 'The bishop: quiet, clever, sees far', houses: ['saba', 'vakhushti'] },
-      { text: 'The rook: strong and loyal', houses: ['ekvtime'] },
-      { text: 'The queen: leads the whole army', houses: ['ilia'] },
+      { text: { en: 'The knight: jumps where nobody expects', ka: 'მხედარი: ხტება იქ, სადაც არავინ ელის' }, houses: ['vazha'] },
+      { text: { en: 'The bishop: quiet, clever, sees far', ka: 'კუ: ჩუმი, ჭკვიანი, შორს იყურება' }, houses: ['saba', 'vakhushti'] },
+      { text: { en: 'The rook: strong and loyal', ka: 'ეტლი: ძლიერი და ერთგული' }, houses: ['ekvtime'] },
+      { text: { en: 'The queen: leads the whole army', ka: 'ლაზიერი: მთელ ჯარს მიუძღვის' }, houses: ['ilia'] },
     ],
   },
   {
-    q: 'Your perfect free day?',
+    q: { en: 'Your perfect free day?', ka: 'როგორია შენი იდეალური თავისუფალი დღე?' },
     answers: [
-      { text: 'Climbing a mountain', houses: ['vazha'] },
-      { text: 'Reading or writing a story', houses: ['ilia', 'saba'] },
-      { text: 'Exploring a new town with a map', houses: ['vakhushti'] },
-      { text: 'Finding old treasures in a museum', houses: ['ekvtime'] },
+      { text: { en: 'Climbing a mountain', ka: 'მთაზე ასვლა' }, houses: ['vazha'] },
+      { text: { en: 'Reading or writing a story', ka: 'მოთხრობის კითხვა ან წერა' }, houses: ['ilia', 'saba'] },
+      { text: { en: 'Exploring a new town with a map', ka: 'ახალი ქალაქის აღმოჩენა რუკით' }, houses: ['vakhushti'] },
+      { text: { en: 'Finding old treasures in a museum', ka: 'ძველი საგანძურის პოვნა მუზეუმში' }, houses: ['ekvtime'] },
     ],
   },
   {
-    q: 'You just lost a game. Now what?',
+    q: { en: 'You just lost a game. Now what?', ka: 'ახლახან წააგე. ახლა რას იზამ?' },
     answers: [
-      { text: 'Play again right away!', houses: ['vazha'] },
-      { text: 'Replay it and find the mistake', houses: ['vakhushti', 'saba'] },
-      { text: 'Tell my friends what I learned', houses: ['ilia'] },
-      { text: 'Keep going. I never give up', houses: ['ekvtime'] },
+      { text: { en: 'Play again right away!', ka: 'მაშინვე თავიდან ვითამაშებ!' }, houses: ['vazha'] },
+      { text: { en: 'Replay it and find the mistake', ka: 'გადავხედავ და შეცდომას ვიპოვი' }, houses: ['vakhushti', 'saba'] },
+      { text: { en: 'Tell my friends what I learned', ka: 'მეგობრებს მოვუყვები, რა ვისწავლე' }, houses: ['ilia'] },
+      { text: { en: 'Keep going. I never give up', ka: 'გავაგრძელებ. არასდროს ვნებდები' }, houses: ['ekvtime'] },
     ],
   },
 ];

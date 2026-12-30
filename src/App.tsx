@@ -8,12 +8,14 @@ import { PlacementScreen } from './screens/PlacementScreen';
 import { needsPlacement } from './game/placement';
 import { HousesScreen } from './screens/HousesScreen';
 import { ClubsScreen } from './screens/ClubsScreen';
+import { useT } from './i18n/lang';
 import type { ModeId } from './modes/modes';
 
 // loaded on first visit: the 3D library is only needed here
 const LabScreen = lazy(() => import('./screens/LabScreen'));
 
 export default function App() {
+  const t = useT();
   const [mode, setMode] = useState<ModeId>('chess'); // the app opens straight into a puzzle
   const [testing, setTesting] = useState(needsPlacement); // new players take the starting level test first
   return (
@@ -25,7 +27,7 @@ export default function App() {
         {mode === 'houses' && <HousesScreen />}
         {mode === 'tutors' && <ClubsScreen />}
         {mode === 'lab' && (
-          <Suspense fallback={<main className="lab lab-loading">Opening the laboratory…</main>}>
+          <Suspense fallback={<main className="lab lab-loading">{t('Opening the laboratory…', 'ლაბორატორია იხსნება…')}</main>}>
             <LabScreen />
           </Suspense>
         )}

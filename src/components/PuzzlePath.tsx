@@ -4,6 +4,7 @@ import mapImg from '../assets/game/puzzle-map.webp';
 import { pieceImg } from '../assets/pieces';
 import { useHero } from '../hero/hero';
 import { HeroPanel } from '../hero/HeroPanel';
+import { useLang, useT, type Text } from '../i18n/lang';
 import { Hearts } from './PlayerHud';
 
 // The map is one tall painting (Kakheti at the bottom, then Tbilisi, Svaneti and snowy Kazbegi at the top).
@@ -52,6 +53,8 @@ export function PuzzlePath({
   /** what's going on in the puzzle, under the level's name */
   says: string;
 }) {
+  const lang = useLang();
+  const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
   const [tab, setTab] = usePanelTab('puzzles', 'map');
   const { built } = useHero();
@@ -71,17 +74,17 @@ export function PuzzlePath({
 
   const level = LEVELS[current];
   return (
-    <aside className="path-col" aria-label="Puzzle path">
+    <aside className="path-col" aria-label={t('Puzzle path', 'ამოცანების გზა')}>
       <PanelTabs tab={tab} onTab={setTab} tabs={PUZZLE_TABS} dot={built ? undefined : 'hero'} />
       {tab !== 'hero' && (
         <header className="path-head">
           <div className="path-head-row">
             <EloBox rating={rating} delta={delta} />
             <div className="path-head-level">
-              <span className="path-level">Level {current}</span>
-              <span className="path-title">{level.title}</span>
+              <span className="path-level">{t('Level', 'დონე')} {current}</span>
+              <span className="path-title">{level.title[lang]}</span>
               <span className="path-progress">
-                {Math.min(progress.solved[current], GOAL)}/{GOAL} solved
+                {t(`${Math.min(progress.solved[current], GOAL)}/${GOAL} solved`, `ამოხსნილია ${Math.min(progress.solved[current], GOAL)}/${GOAL}`)}
               </span>
             </div>
             <Hearts />
@@ -107,8 +110,8 @@ export function PuzzlePath({
                 className={cls}
                 style={{ left: `${spots[i][0]}%`, top: `${spots[i][1]}%` }}
                 onClick={() => (locked ? onJump(i) : onSelect(i))}
-                title={`Level ${i}: ${lv.title}${locked ? ' (locked, tap to jump here)' : ''}`}
-                aria-label={`Level ${i}: ${lv.title}${locked ? ', locked, jump here with a test' : done ? ', completed' : ''}`}
+                title={`${t('Level', 'დონე')} ${i}: ${lv.title[lang]}${locked ? t(' (locked, tap to jump here)', ' (ჩაკეტილია, დააჭირე და გადმოხტი)') : ''}`}
+                aria-label={`${t('Level', 'დონე')} ${i}: ${lv.title[lang]}${locked ? t(', locked, jump here with a test', ', ჩაკეტილია, გადმოხტი ტესტით') : done ? t(', completed', ', დასრულებულია') : ''}`}
               >
                 <span className="path-node-board" aria-hidden />
                 {locked && (
@@ -117,7 +120,7 @@ export function PuzzlePath({
                   </span>
                 )}
                 <span className={`path-node-label path-node-label-${spots[i][0] > 50 ? 'l' : 'r'}`} aria-hidden>
-                  {lv.title}
+                  {lv.title[lang]}
                 </span>
                 <span className="path-node-num">{i}</span>
                 {done && (
@@ -152,11 +155,11 @@ export function EloBox({ rating, delta }: { rating: number | string; delta?: num
 }
 
 export type PanelTab = 'map' | 'hero' | 'moves';
-type TabDef = [PanelTab, string];
+type TabDef = [PanelTab, Text];
 const PUZZLE_TABS: TabDef[] = [
-  ['map', 'Progress'],
-  ['hero', 'Your Hero'],
-  ['moves', 'Notation'],
+  ['map', { en: 'Progress', ka: 'პროგრესი' }],
+  ['hero', { en: 'Your Hero', ka: 'შენი გმირი' }],
+  ['moves', { en: 'Notation', ka: 'ნოტაცია' }],
 ];
 
 /** Remembers the open tab per mode. */
@@ -184,12 +187,14 @@ export function usePanelTab(mode: string, initial: PanelTab) {
 
 /** `dot` marks a tab the player hasn't used yet. */
 export function PanelTabs({ tab, onTab, tabs, dot }: { tab: PanelTab; onTab: (t: PanelTab) => void; tabs: TabDef[]; dot?: PanelTab }) {
+  const lang = useLang();
+  const t = useT();
   return (
     <div className="panel-tabs" role="tablist">
-      {tabs.map(([t, label]) => (
-        <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'panel-tab panel-tab-on' : 'panel-tab'} onClick={() => onTab(t)}>
-          {label}
-          {dot === t && tab !== t && <i className="panel-tab-dot" aria-label="new" />}
+      {tabs.map(([id, label]) => (
+        <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'panel-tab panel-tab-on' : 'panel-tab'} onClick={() => onTab(id)}>
+          {label[lang]}
+          {dot === id && tab !== id && <i className="panel-tab-dot" aria-label={t('new', 'ახალი')} />}
         </button>
       ))}
     </div>

@@ -9,7 +9,7 @@ import { recordPuzzleSolved, type Gain } from '../game/progress';
 import { applyResult, loadRating, widenRating } from '../game/rating';
 import { usePuzzleTest } from '../game/usePuzzleTest';
 import { useLang } from '../i18n/lang';
-import { JUMP, TEST, jumpHead, jumpPassed, puzzleNumber, solvedOf } from '../i18n/strings';
+import { BEST_MOVE, JUMP, TEST, jumpHead, jumpPassed, puzzleNumber, solvedOf } from '../i18n/strings';
 import { LEVELS, loadPath, unlockUpTo } from '../modes/levels';
 
 /** The test that opens a locked level. Its puzzles count for Elo and XP like any other, but cost no hearts. */
@@ -86,7 +86,7 @@ export function JumpScreen({ to, onDone }: { to: number; onDone: () => void }) {
       </main>
 
       <Controls
-        side={{ color: solver, top: 'Best move for' }}
+        side={{ color: solver, top: BEST_MOVE[lang] }}
         onDraw={() => {}}
         onResign={onDone}
         resignLabel={JUMP.stop[lang]}
@@ -107,7 +107,7 @@ export function JumpScreen({ to, onDone }: { to: number; onDone: () => void }) {
           <div className="levelup">
             <div className="levelup-badge">{to}</div>
             <p>
-              <b>{LEVELS[to].title}</b> · Elo {elo}
+              <b>{LEVELS[to].title[lang]}</b> · Elo {elo}
             </p>
             <p>{solved}</p>
           </div>

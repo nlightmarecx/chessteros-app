@@ -315,7 +315,7 @@ export function HeroFigure({ hero, className, bust = false }: { hero: Hero; clas
   const view = bust ? `-92 ${neck - 178} 184 210` : '-130 -470 260 492';
 
   return (
-    <svg className={className} viewBox={view} role="img" aria-label="Your hero">
+    <svg className={className} viewBox={view} aria-hidden>
       <defs>
         <radialGradient id={`${id}head`} cx="38%" cy="30%" r="78%">
           <stop offset="0" stopColor={skinLight} />
