@@ -33,6 +33,7 @@ export function PuzzlePath({
   progress,
   current,
   onSelect,
+  onJump,
   moves,
   rating,
   delta,
@@ -41,6 +42,8 @@ export function PuzzlePath({
   progress: PathProgress;
   current: number;
   onSelect: (level: number) => void;
+  /** a locked level was tapped: offer the test that opens it */
+  onJump: (level: number) => void;
   /** the Moves tab's content (the move list of the current puzzle) */
   moves: ReactNode;
   rating: number;
@@ -103,16 +106,20 @@ export function PuzzlePath({
                 key={i}
                 className={cls}
                 style={{ left: `${spots[i][0]}%`, top: `${spots[i][1]}%` }}
-                disabled={locked}
-                onClick={() => onSelect(i)}
-                title={`Level ${i}: ${lv.title}${locked ? ' (locked)' : ''}`}
-                aria-label={`Level ${i}: ${lv.title}${locked ? ', locked' : done ? ', completed' : ''}`}
+                onClick={() => (locked ? onJump(i) : onSelect(i))}
+                title={`Level ${i}: ${lv.title}${locked ? ' (locked, tap to jump here)' : ''}`}
+                aria-label={`Level ${i}: ${lv.title}${locked ? ', locked, jump here with a test' : done ? ', completed' : ''}`}
               >
                 <span className="path-node-board" aria-hidden />
+                {locked && (
+                  <span className="path-node-lock" aria-hidden>
+                    🔒
+                  </span>
+                )}
                 <span className={`path-node-label path-node-label-${spots[i][0] > 50 ? 'l' : 'r'}`} aria-hidden>
                   {lv.title}
                 </span>
-                <span className="path-node-num">{locked ? '🔒' : i}</span>
+                <span className="path-node-num">{i}</span>
                 {done && (
                   <span className="path-node-tick" aria-hidden>
                     ✓

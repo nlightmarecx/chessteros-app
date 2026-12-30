@@ -22,6 +22,8 @@ interface Props {
   hint?: { from: string; to?: string } | null;
   /** a ✓ or ✗ badge on a square's corner, e.g. after a right or wrong puzzle move */
   mark?: { square: string; kind: 'ok' | 'bad' } | null;
+  /** squares with a star to collect (the piece lessons) */
+  stars?: string[];
 }
 
 interface Drag {
@@ -37,13 +39,13 @@ interface Selection {
   early: boolean;
 }
 
-export function Board({ fen, orientation, movable, premovable = null, legalTargets, onMove, lastMove, inCheck, hint, mark }: Props) {
+export function Board({ fen, orientation, movable, premovable = null, legalTargets, onMove, lastMove, inCheck, hint, mark, stars }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [promotion, setPromotion] = useState<{ from: string; to: string; color: Color } | null>(null);
 
-  const position = useMemo(() => new Chess(fen), [fen]);
+  const position = useMemo(() => new Chess(fen, { skipValidation: true }), [fen]) /* a lesson board may have no kings */;
   const turn = position.turn();
   const canMove = movable.includes(turn);
   const early = canMove ? null : premovable;
@@ -198,6 +200,11 @@ export function Board({ fen, orientation, movable, premovable = null, legalTarge
               alt={`${piece.color === 'w' ? 'white' : 'black'} ${piece.type}`}
               draggable={false}
             />
+          )}
+          {stars?.includes(sq) && (
+            <span className="sq-star" aria-label="star">
+              ★
+            </span>
           )}
           {capture !== undefined && <span className={capture ? 'dot dot-capture' : 'dot'} />}
           {mark?.square === sq && (
