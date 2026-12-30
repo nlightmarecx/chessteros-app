@@ -4,7 +4,6 @@ import { Board } from '../components/Board';
 import { Controls } from '../components/Controls';
 import { Dialog } from '../components/Dialog';
 import { LeftColumn } from '../components/LeftColumn';
-import type { MascotMood } from '../components/Mascot';
 import { useChessGame, type GameResult, type MoveInput } from '../game/useChessGame';
 import { useMoveSounds, useNote } from '../game/hooks';
 import { play } from '../game/sound';
@@ -117,7 +116,7 @@ export function GameScreen({ mode }: { mode: PlayMode }) {
 
   // ---- mascot ---------------------------------------------------------------
   let says: string;
-  let mood: MascotMood = 'happy';
+  let mood: string = 'happy';
   if (note) says = note;
   else if (game.result) {
     says = game.result.winner ? resultTitle(game.result) : resultDetail(game.result);

@@ -7,8 +7,6 @@ const CAPTION_MS = 3800;
 
 /** Recorded clips by key and language, relative to the site root. */
 const CLIPS: Record<string, Partial<Record<Lang, string>>> = {
-  'intro-1': { ka: 'voice/ka-intro-1.mp3' },
-  'intro-2': { ka: 'voice/ka-intro-2.mp3' },
   'lesson-1': { ka: 'voice/ka-lesson-1.mp3' },
 };
 

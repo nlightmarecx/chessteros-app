@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Color } from 'chess.js';
 import { Clock } from './Clock';
-import { Mascot, type MascotMood } from './Mascot';
+import { TalkingHero } from './TalkingHero';
 
 export interface PlateProps {
   color: Color | null;
@@ -38,25 +38,22 @@ function Plate({ p, position }: { p: PlateProps; position: 'top' | 'bottom' }) {
 
 const isPlate = (x: unknown): x is PlateProps => typeof x === 'object' && x != null && 'toMove' in x;
 
-/** Mascot between two mirrored player plates (or any custom boxes) (clock + name/rating + turn marker). */
+/** The player's hero between two mirrored player plates, or any custom boxes (clock + name/rating + turn marker). */
 export function LeftColumn({
   top,
   bottom,
-  mood,
   says,
-  voice,
 }: {
   top: PlateProps | ReactNode;
   bottom: PlateProps | ReactNode;
-  mood: MascotMood;
+  /** kept for callers that still pass it; the hero has one pose */
+  mood?: string;
   says: string;
-  /** key of a recorded line in game/voice.ts, spoken when this message shows */
-  voice?: string;
 }) {
   return (
     <section className="left-col">
       {isPlate(top) ? <Plate p={top} position="top" /> : top}
-      <Mascot mood={mood} says={says} voice={voice} />
+      <TalkingHero says={says} />
       {isPlate(bottom) ? <Plate p={bottom} position="bottom" /> : bottom}
     </section>
   );

@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { Color, Move } from 'chess.js';
 import { pieceImg, SIDE_NAME } from '../assets/pieces';
-import type { Gain } from '../game/progress';
+import { getProgress, type Gain } from '../game/progress';
+import { coinsFromXp } from '../hero/hero';
 
 /** "You play White": slides over the board when a puzzle or game starts, then fades. */
 export function SideBanner({ color, text }: { color: Color; text?: string }) {
@@ -36,6 +38,17 @@ export function TaskBox({ color, note }: { color: Color; note?: string }) {
   );
 }
 
+/** The same, as a small card for the right panel. */
+export function SideCard({ color, top }: { color: Color; top: string }) {
+  return (
+    <div className={`side-card side-card-${color}`}>
+      <img src={pieceImg(color, 'k')} alt="" draggable={false} />
+      <span>{top}</span>
+      <b>{SIDE_NAME[color]}</b>
+    </div>
+  );
+}
+
 /** The game's moves in normal notation: 1. e4 e5 2. Nf3 … */
 export function MoveList({ moves, startsWithBlack = false, view }: { moves: Move[]; startsWithBlack?: boolean; view?: number }) {
   const rows: { n: number; w?: Move; b?: Move; wi: number; bi: number }[] = [];
@@ -63,9 +76,15 @@ export function MoveList({ moves, startsWithBlack = false, view }: { moves: Move
 
 /** "+125 XP" with the bonuses that made it up, floating over the board. */
 export function XpToast({ gain }: { gain: Gain }) {
+  const [coins] = useState(() => coinsFromXp(getProgress().xp) - coinsFromXp(getProgress().xp - gain.xp));
   return (
     <div className="xp-toast" role="status">
       <b>+{gain.xp} XP</b>
+      {coins > 0 && (
+        <span className="xp-toast-coins">
+          <i className="coin" aria-hidden /> +{coins} coins
+        </span>
+      )}
       {gain.lines.map((l) => (
         <span key={l}>{l}</span>
       ))}

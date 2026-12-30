@@ -69,7 +69,7 @@ const loadName = () => {
 };
 
 /** The player's name with a pencil to change it. Saved on this device. */
-function NameEdit() {
+export function NameEdit() {
   const [name, setName] = useState(loadName);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');

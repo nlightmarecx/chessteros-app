@@ -1,7 +1,11 @@
+import type { Color } from 'chess.js';
 import hintImg from '../assets/game/hint.webp';
+import { SideCard } from './GameBits';
 import { ChevronIcon, DoubleChevronIcon, FlagIcon, HandshakeIcon } from './Icons';
 
 interface Props {
+  /** the player's colour, shown where the Draw button would be; `top` is the small line above it */
+  side?: { color: Color; top: string };
   onDraw: () => void;
   onResign: () => void;
   resignLabel?: string;
@@ -21,10 +25,14 @@ export function Controls(p: Props) {
   return (
     <aside className="controls">
       <div className="control-cell">
-        <button className="btn-draw" onClick={p.onDraw} disabled={!p.canDraw} aria-label="Offer draw">
-          <span className="btn-draw-label">DRAW</span>
-          <HandshakeIcon className="btn-draw-icon" />
-        </button>
+        {p.side ? (
+          <SideCard color={p.side.color} top={p.side.top} />
+        ) : (
+          <button className="btn-draw" onClick={p.onDraw} disabled={!p.canDraw} aria-label="Offer draw">
+            <span className="btn-draw-label">DRAW</span>
+            <HandshakeIcon className="btn-draw-icon" />
+          </button>
+        )}
       </div>
       <div className="control-cell">
         <button className="round-btn" onClick={p.onResign} disabled={!p.canResign} aria-label={p.resignLabel ?? "Resign"} title={p.resignLabel ?? "Resign"}>

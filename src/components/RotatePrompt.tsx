@@ -1,5 +1,15 @@
 import { useLang } from '../i18n/lang';
-import { ROTATE } from '../i18n/strings';
+import { FULLSCREEN, ROTATE } from '../i18n/strings';
+
+/** Android: full screen, turned to landscape. iPhones can't do either, so they don't get the button. */
+async function goLandscape() {
+  try {
+    await document.documentElement.requestFullscreen();
+    await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape');
+  } catch {
+    /* refused: turning the phone still works */
+  }
+}
 
 /** Shown (via CSS media query) when a phone/tablet is held in portrait. */
 export function RotatePrompt() {
@@ -13,6 +23,11 @@ export function RotatePrompt() {
         <path d="M70 70l4 6 7-3" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
       </svg>
       <p>{ROTATE[lang]}</p>
+      {document.fullscreenEnabled && (
+        <button className="rotate-full" onClick={() => void goLandscape()}>
+          {FULLSCREEN[lang]}
+        </button>
+      )}
     </div>
   );
 }
