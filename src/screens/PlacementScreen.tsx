@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Board } from '../components/Board';
 import { Controls } from '../components/Controls';
 import { Dialog } from '../components/Dialog';
-import { SideBanner, TaskBox } from '../components/GameBits';
+import { SideBanner } from '../components/GameBits';
 import { TestPanel, type StepState } from '../components/TestPanel';
 import { pieceImg } from '../assets/pieces';
 import {
@@ -106,9 +106,7 @@ function LevelTest({ experience, onDone, onLearn }: { experience: Experience; on
 
   return (
     <>
-      <TestPanel title={TEST.title[lang]} progress={puzzleNumber(Math.max(1, n))[lang]} says={says} steps={steps} note={`${TEST.progress[lang]}. ${TEST.about[lang]}`}>
-        <TaskBox color={solver} />
-      </TestPanel>
+      <TestPanel title={TEST.title[lang]} progress={puzzleNumber(Math.max(1, n))[lang]} says={says} steps={steps} note={`${TEST.progress[lang]}. ${TEST.about[lang]}`} />
 
       <main className="board-col">
         <Board
@@ -126,6 +124,7 @@ function LevelTest({ experience, onDone, onLearn }: { experience: Experience; on
       </main>
 
       <Controls
+        side={{ color: solver, top: 'Best move for' }}
         onDraw={() => {}}
         onResign={() => {}}
         onPrev={() => game.setView(game.view - 1)}

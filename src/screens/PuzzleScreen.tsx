@@ -2,10 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess, type Color } from 'chess.js';
 import { Board } from '../components/Board';
 import { Controls } from '../components/Controls';
-import { LeftColumn } from '../components/LeftColumn';
-import type { MascotMood } from '../components/Mascot';
 import { useChessGame, type MoveInput } from '../game/useChessGame';
-import { useMoveSounds, useNote } from '../game/hooks';
+import { useMoveSounds, useNote, useSpokenLine } from '../game/hooks';
 import { play } from '../game/sound';
 import { applyResult, loadRating, type RatingState } from '../game/rating';
 import { fetchPuzzle, uciToMove, type LoadedPuzzle } from '../modes/lichess';
@@ -16,8 +14,7 @@ import { PuzzlePath } from '../components/PuzzlePath';
 import { SIDE_NAME } from '../assets/pieces';
 import { Dialog } from '../components/Dialog';
 import { JumpScreen } from './JumpScreen';
-import { MoveList, SideBanner, TaskBox, XpToast } from '../components/GameBits';
-import { PlayerBox } from '../components/PlayerHud';
+import { MoveList, SideBanner, XpToast } from '../components/GameBits';
 import { getProgress, loseHeart, nextReward, recordPuzzleSolved, rewardFor, type Gain } from '../game/progress';
 
 // Puzzles the player missed, kept for practice when they run out of hearts.
@@ -41,7 +38,7 @@ type Status = 'loading' | 'intro' | 'solving' | 'wrong' | 'solved';
 
 const other = (c: Color): Color => (c === 'w' ? 'b' : 'w');
 
-/** Shota greets the first lesson once per page load. */
+/** The first lesson is greeted once per page load. */
 let greeted = false;
 
 function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
@@ -209,21 +206,17 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
     }, 500 * (puzzle.solution.length - step) + 100);
   };
 
-  // ---- mascot ---------------------------------------------------------------
+  // ---- the message line in the panel header ----------------------------------
   let says: string;
-  let mood: MascotMood = 'happy';
   const signed = (d: number) => (d >= 0 ? `+${d}` : `${d}`);
   if (note) says = note;
-  else if (status === 'loading') {
-    says = 'Fetching a puzzle from Lichess…';
-    mood = 'thinking';
-  } else if (status === 'intro') says = `Watch ${SIDE_NAME[other(solver)]}'s move…`;
+  else if (status === 'loading') says = 'Fetching a puzzle from Lichess…';
+  else if (status === 'intro') says = `Watch ${SIDE_NAME[other(solver)]}'s move…`;
   else if (status === 'wrong') {
     const h = getProgress().hearts;
     says = practice
       ? 'Not quite. Try again!'
       : `Not quite, that cost a heart. Try again!${h === 0 ? ' No hearts left: next up are practice puzzles.' : ''}`;
-    mood = 'serious';
   } else if (status === 'solved') {
     const power = delta != null ? ` Elo ${rating.rating} (${signed(delta)}).` : '';
     const rated = puzzle ? ` Puzzle rated ${puzzle.rating}.` : '';
@@ -235,12 +228,13 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
   } else if (!game.isLive) says = `Reviewing move ${game.view} of ${game.moves.length}`;
   else if (step > 0) says = 'Good! Keep going.';
   else says = practice ? `Practice: find the best move for ${SIDE_NAME[solver]}. Solve it to win a heart back.` : `Find the best move for ${SIDE_NAME[solver]}!`;
-  // the very first puzzle of the first lesson (mate in 1): Shota's welcome, spoken
+  // the very first puzzle of the first lesson (mate in 1): a welcome, spoken
   let voice: string | undefined;
   if (greet && loads === 1 && level === 0 && !failed && status === 'solving' && step === 0 && !note) {
     says = FIRST_LESSON[lang];
     voice = 'lesson-1';
   }
+  useSpokenLine(voice, says);
 
   return (
     <>
@@ -249,16 +243,11 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
         current={level}
         onSelect={setLevel}
         onJump={onJump}
+        rating={rating.rating}
+        delta={delta}
+        says={says}
         moves={<MoveList moves={game.moves} startsWithBlack={puzzle ? new Chess(puzzle.startFen).turn() === 'b' : false} view={game.view} />}
       />
-      <LeftColumn
-        top={<PlayerBox rating={rating.rating} delta={delta} />}
-        bottom={<TaskBox color={solver} note={practice ? 'Practice: no hearts lost' : undefined} />}
-        mood={mood}
-        says={says}
-        voice={voice}
-      />
-
       <main className="board-col">
         <Board
           key={loads}
@@ -278,6 +267,7 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
       </main>
 
       <Controls
+        side={{ color: solver, top: 'Best move for' }}
         onDraw={() => {}}
         onResign={showSolution}
         resignLabel="Show solution"

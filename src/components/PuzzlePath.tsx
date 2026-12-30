@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { GOAL, LEVELS, type PathProgress } from '../modes/levels';
 import mapImg from '../assets/game/puzzle-map.webp';
 import { pieceImg } from '../assets/pieces';
+import { useHero } from '../hero/hero';
+import { HeroPanel } from '../hero/HeroPanel';
+import { Hearts } from './PlayerHud';
 
 // The map is one tall painting (Kakheti at the bottom, then Tbilisi, Svaneti and snowy Kazbegi at the top).
 // ROAD traces the centre of its painted road, bottom to top, as [x%, y%] of the image; levels are spread
@@ -32,6 +35,9 @@ export function PuzzlePath({
   onSelect,
   onJump,
   moves,
+  rating,
+  delta,
+  says,
 }: {
   progress: PathProgress;
   current: number;
@@ -40,9 +46,15 @@ export function PuzzlePath({
   onJump: (level: number) => void;
   /** the Moves tab's content (the move list of the current puzzle) */
   moves: ReactNode;
+  rating: number;
+  /** Elo won or lost on the puzzle just finished */
+  delta: number | null;
+  /** what's going on in the puzzle, under the level's name */
+  says: string;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [tab, setTab] = usePanelTab('puzzles', 'map');
+  const { built } = useHero();
   const n = LEVELS.length;
   const spots = useMemo(() => roadPositions(n), [n]);
 
@@ -60,14 +72,26 @@ export function PuzzlePath({
   const level = LEVELS[current];
   return (
     <aside className="path-col" aria-label="Puzzle path">
-      <PanelTabs tab={tab} onTab={setTab} />
-      <header className="path-head">
-        <span className="path-level">Level {current}</span>
-        <span className="path-title">{level.title}</span>
-        <span className="path-progress">
-          {Math.min(progress.solved[current], GOAL)}/{GOAL} solved
-        </span>
-      </header>
+      <PanelTabs tab={tab} onTab={setTab} tabs={PUZZLE_TABS} dot={built ? undefined : 'hero'} />
+      {tab !== 'hero' && (
+        <header className="path-head">
+          <div className="path-head-row">
+            <EloBox rating={rating} delta={delta} />
+            <div className="path-head-level">
+              <span className="path-level">Level {current}</span>
+              <span className="path-title">{level.title}</span>
+              <span className="path-progress">
+                {Math.min(progress.solved[current], GOAL)}/{GOAL} solved
+              </span>
+            </div>
+            <Hearts />
+          </div>
+          <p className="path-says" role="status">
+            {says}
+          </p>
+        </header>
+      )}
+      {tab === 'hero' && <HeroPanel rating={rating} delta={delta} />}
       {tab === 'moves' && <div className="moves-scroll">{moves}</div>}
       <div className="path-scroll" ref={scroller} hidden={tab !== 'map'}>
         <div className="path-track" style={{ backgroundImage: `url(${mapImg})`, aspectRatio: `${MAP_ASPECT}` }}>
@@ -116,15 +140,32 @@ export function PuzzlePath({
   );
 }
 
-export type PanelTab = 'map' | 'moves';
+/** The number that matters most, with what the last puzzle changed. */
+export function EloBox({ rating, delta }: { rating: number | string; delta?: number | null }) {
+  return (
+    <div className="pbox-elo" aria-label={`Elo ${rating}`}>
+      <span>Elo</span>
+      <b>{rating}</b>
+      {delta != null && delta !== 0 && <i className={delta > 0 ? 'pbox-up' : 'pbox-down'}>{delta > 0 ? `+${delta}` : delta}</i>}
+    </div>
+  );
+}
 
-/** Remembers the Map/Moves choice per mode. */
+export type PanelTab = 'map' | 'hero' | 'moves';
+type TabDef = [PanelTab, string];
+const PUZZLE_TABS: TabDef[] = [
+  ['map', 'Progress'],
+  ['hero', 'Your Hero'],
+  ['moves', 'Notation'],
+];
+
+/** Remembers the open tab per mode. */
 export function usePanelTab(mode: string, initial: PanelTab) {
   const key = `chessteros.panel.${mode}`;
   const [tab, setTab] = useState<PanelTab>(() => {
     try {
       const v = localStorage.getItem(key);
-      if (v === 'map' || v === 'moves') return v;
+      if (v === 'map' || v === 'hero' || v === 'moves') return v;
     } catch {
       /* ignore */
     }
@@ -141,12 +182,14 @@ export function usePanelTab(mode: string, initial: PanelTab) {
   return [tab, choose] as const;
 }
 
-export function PanelTabs({ tab, onTab, labels = { map: 'Map', moves: 'Notation' } }: { tab: PanelTab; onTab: (t: PanelTab) => void; labels?: Record<PanelTab, string> }) {
+/** `dot` marks a tab the player hasn't used yet. */
+export function PanelTabs({ tab, onTab, tabs, dot }: { tab: PanelTab; onTab: (t: PanelTab) => void; tabs: TabDef[]; dot?: PanelTab }) {
   return (
     <div className="panel-tabs" role="tablist">
-      {(['map', 'moves'] as PanelTab[]).map((t) => (
+      {tabs.map(([t, label]) => (
         <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'panel-tab panel-tab-on' : 'panel-tab'} onClick={() => onTab(t)}>
-          {labels[t]}
+          {label}
+          {dot === t && tab !== t && <i className="panel-tab-dot" aria-label="new" />}
         </button>
       ))}
     </div>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Board } from '../components/Board';
 import { Controls } from '../components/Controls';
 import { Dialog } from '../components/Dialog';
-import { SideBanner, TaskBox, XpToast } from '../components/GameBits';
+import { SideBanner, XpToast } from '../components/GameBits';
 import { TestPanel, type StepState } from '../components/TestPanel';
 import { JUMP_PUZZLES, jumpPlan, jumpState } from '../game/jump';
 import { recordPuzzleSolved, type Gain } from '../game/progress';
@@ -67,9 +67,7 @@ export function JumpScreen({ to, onDone }: { to: number; onDone: () => void }) {
 
   return (
     <>
-      <TestPanel title={jumpHead(to)[lang]} progress={`${puzzleNumber(n)[lang]} · Elo ${elo}`} says={says} steps={steps} note={JUMP.rules[lang]}>
-        <TaskBox color={solver} />
-      </TestPanel>
+      <TestPanel title={jumpHead(to)[lang]} progress={`${puzzleNumber(n)[lang]} · Elo ${elo}`} says={says} steps={steps} note={JUMP.rules[lang]} />
 
       <main className="board-col">
         <Board
@@ -88,6 +86,7 @@ export function JumpScreen({ to, onDone }: { to: number; onDone: () => void }) {
       </main>
 
       <Controls
+        side={{ color: solver, top: 'Best move for' }}
         onDraw={() => {}}
         onResign={onDone}
         resignLabel={JUMP.stop[lang]}
