@@ -1,3 +1,4 @@
+import type { Text } from '../i18n/lang';
 // The Duolingo-style puzzle path. Lichess has no "levels" API, but /api/puzzle/next takes a
 // theme (`angle`) and a `difficulty` (relative to a 1500 rating when not logged in, so
 // "easiest" is about 1000–1100). Each level is one theme at one difficulty; solve GOAL
@@ -7,7 +8,7 @@
 export type Difficulty = 'easiest' | 'easier' | 'normal' | 'harder' | 'hardest';
 
 export interface Level {
-  title: string;
+  title: Text;
   angle: string;
   difficulty: Difficulty;
 }
@@ -15,21 +16,21 @@ export interface Level {
 export const GOAL = 5;
 
 export const LEVELS: Level[] = [
-  { title: 'Mate in 1', angle: 'mateIn1', difficulty: 'easiest' },
-  { title: 'Hanging pieces', angle: 'hangingPiece', difficulty: 'easiest' },
-  { title: 'Forks', angle: 'fork', difficulty: 'easiest' },
-  { title: 'Mate in 1 · II', angle: 'mateIn1', difficulty: 'easier' },
-  { title: 'Pins', angle: 'pin', difficulty: 'easier' },
-  { title: 'Back-rank mate', angle: 'backRankMate', difficulty: 'easier' },
-  { title: 'Skewers', angle: 'skewer', difficulty: 'easier' },
-  { title: 'Mate in 2', angle: 'mateIn2', difficulty: 'easier' },
-  { title: 'Discovered attacks', angle: 'discoveredAttack', difficulty: 'normal' },
-  { title: 'Sacrifices', angle: 'sacrifice', difficulty: 'normal' },
-  { title: 'Endgames', angle: 'endgame', difficulty: 'normal' },
-  { title: 'Mate in 2 · II', angle: 'mateIn2', difficulty: 'normal' },
-  { title: 'Deflection', angle: 'deflection', difficulty: 'harder' },
-  { title: 'Mate in 3', angle: 'mateIn3', difficulty: 'harder' },
-  { title: 'Grandmaster mix', angle: 'mix', difficulty: 'hardest' },
+  { title: { en: 'Mate in 1', ka: 'შამათი 1 სვლაში' }, angle: 'mateIn1', difficulty: 'easiest' },
+  { title: { en: 'Hanging pieces', ka: 'დაუცველი ფიგურები' }, angle: 'hangingPiece', difficulty: 'easiest' },
+  { title: { en: 'Forks', ka: 'ჩანგალი' }, angle: 'fork', difficulty: 'easiest' },
+  { title: { en: 'Mate in 1 · II', ka: 'შამათი 1 სვლაში · II' }, angle: 'mateIn1', difficulty: 'easier' },
+  { title: { en: 'Pins', ka: 'ბმული' }, angle: 'pin', difficulty: 'easier' },
+  { title: { en: 'Back-rank mate', ka: 'შამათი ბოლო რიგზე' }, angle: 'backRankMate', difficulty: 'easier' },
+  { title: { en: 'Skewers', ka: 'შამფური' }, angle: 'skewer', difficulty: 'easier' },
+  { title: { en: 'Mate in 2', ka: 'შამათი 2 სვლაში' }, angle: 'mateIn2', difficulty: 'easier' },
+  { title: { en: 'Discovered attacks', ka: 'გახსნილი დარტყმა' }, angle: 'discoveredAttack', difficulty: 'normal' },
+  { title: { en: 'Sacrifices', ka: 'მსხვერპლი' }, angle: 'sacrifice', difficulty: 'normal' },
+  { title: { en: 'Endgames', ka: 'ენდშპილი' }, angle: 'endgame', difficulty: 'normal' },
+  { title: { en: 'Mate in 2 · II', ka: 'შამათი 2 სვლაში · II' }, angle: 'mateIn2', difficulty: 'normal' },
+  { title: { en: 'Deflection', ka: 'გატყუება' }, angle: 'deflection', difficulty: 'harder' },
+  { title: { en: 'Mate in 3', ka: 'შამათი 3 სვლაში' }, angle: 'mateIn3', difficulty: 'harder' },
+  { title: { en: 'Grandmaster mix', ka: 'დიდოსტატის ნაკრები' }, angle: 'mix', difficulty: 'hardest' },
 ];
 
 export interface PathProgress {

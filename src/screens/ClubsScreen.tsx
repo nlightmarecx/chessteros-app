@@ -1,19 +1,20 @@
 import { useMemo, useState } from 'react';
 import { CATEGORIES, CLUBS, type Club, type ClubCategory } from '../modes/clubs';
+import { useLang, useT, type Lang, type T, type Text } from '../i18n/lang';
 import { Dialog } from '../components/Dialog';
 
 type SortKey = 'recommended' | 'price-asc' | 'price-desc' | 'rating' | 'name';
-const SORTS: { id: SortKey; label: string }[] = [
-  { id: 'recommended', label: 'Recommended' },
-  { id: 'rating', label: 'Top rated' },
-  { id: 'price-asc', label: 'Price: low → high' },
-  { id: 'price-desc', label: 'Price: high → low' },
-  { id: 'name', label: 'Name A–Z' },
+const SORTS: { id: SortKey; label: Text }[] = [
+  { id: 'recommended', label: { en: 'Recommended', ka: 'რეკომენდებული' } },
+  { id: 'rating', label: { en: 'Top rated', ka: 'მაღალი შეფასება' } },
+  { id: 'price-asc', label: { en: 'Price: low → high', ka: 'ფასი: ზრდადი' } },
+  { id: 'price-desc', label: { en: 'Price: high → low', ka: 'ფასი: კლებადი' } },
+  { id: 'name', label: { en: 'Name A–Z', ka: 'სახელი ა–ჰ' } },
 ];
 
 const stars = (r: number) => '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
 
-function sortClubs(list: Club[], key: SortKey) {
+function sortClubs(list: Club[], key: SortKey, lang: Lang) {
   const l = [...list];
   switch (key) {
     case 'rating':
@@ -23,38 +24,42 @@ function sortClubs(list: Club[], key: SortKey) {
     case 'price-desc':
       return l.sort((a, b) => b.price - a.price);
     case 'name':
-      return l.sort((a, b) => a.name.localeCompare(b.name));
+      return l.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
     default:
       return l;
   }
 }
 
+const ages = (c: Club, t: T) => (c.ages ? t(`Ages ${c.ages}`, `ასაკი: ${c.ages}`) : t('All ages', 'ყველა ასაკი'));
+
 function ClubCard({ club, onPick }: { club: Club; onPick: (c: Club) => void }) {
+  const lang = useLang();
+  const t = useT();
   return (
     <li className={`club-card${club.promoted ? ' club-card-ad' : ''}`}>
       <span className="crest" style={{ background: club.color }} aria-hidden>
-        {club.name[0]}
+        {club.name[lang].replace(/^[„"]/, '')[0]}
       </span>
       <div className="club-main">
         <div className="club-name">
-          {club.promoted && <span className="ad-tag">Ad</span>}
-          {club.name}
+          {club.promoted && <span className="ad-tag">{t('Ad', 'რეკლამა')}</span>}
+          {club.name[lang]}
         </div>
         <div className="club-meta">
-          📍 {club.district} · {club.address}
+          📍 {club.district[lang]} · {club.address[lang]}
         </div>
         <div className="club-meta">
-          👤 {club.trainer} · Ages {club.ages}
+          👤 {club.trainer[lang]} · {ages(club, t)}
         </div>
       </div>
       <div className="club-side">
-        <span className="club-price">₾{club.price}/mo</span>
-        <span className="club-stars" aria-label={`${club.rating} out of 5`}>
+        <span className="club-price">₾{club.price}/{t('mo', 'თვე')}</span>
+        <span className="club-stars" aria-label={t(`${club.rating} out of 5`, `${club.rating} 5-დან`)}>
           {stars(club.rating)} <b>{club.rating.toFixed(1)}</b>
         </span>
       </div>
       <button className="pick-btn" onClick={() => onPick(club)}>
-        Pick
+        {t('Pick', 'არჩევა')}
       </button>
     </li>
   );
@@ -65,6 +70,8 @@ function ClubCard({ club, onPick }: { club: Club; onPick: (c: Club) => void }) {
  * like ads in a search engine. Every "Pick" is a lead to send to the club later.
  */
 export function ClubsScreen() {
+  const lang = useLang();
+  const t = useT();
   const [category, setCategory] = useState<ClubCategory>('chess');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('recommended');
@@ -77,25 +84,26 @@ export function ClubsScreen() {
     const matches = CLUBS.filter(
       (c) =>
         c.category === category &&
-        (!q || [c.name, c.district, c.address, c.trainer].some((f) => f.toLowerCase().includes(q))),
+        (!q || [c.name, c.district, c.address, c.trainer].some((f) => `${f.en} ${f.ka}`.toLowerCase().includes(q))),
     );
     // at most two ad slots, always on top; everything else follows the chosen sort
     const ads = matches.filter((c) => c.promoted).slice(0, 2);
     const organic = sortClubs(
       matches.filter((c) => !ads.includes(c)),
       sort,
+      lang,
     );
     return { ads, organic };
-  }, [category, query, sort]);
+  }, [category, query, sort, lang]);
 
   return (
     <main className="directory">
       <div className="directory-panel">
         <header className="directory-head">
           <h1>
-            Tutors <small>{cat.label} clubs in Tbilisi</small>
+            {t('Tutors', 'ტუტორები')} <small>{t(`${cat.label.en} clubs in Tbilisi`, `${cat.noun.ka} თბილისში`)}</small>
           </h1>
-          <nav className="cat-tabs" aria-label="Club categories">
+          <nav className="cat-tabs" aria-label={t('Club categories', 'წრეების სახეები')}>
             {CATEGORIES.map((c) => (
               <button
                 key={c.id}
@@ -103,7 +111,7 @@ export function ClubsScreen() {
                 onClick={() => setCategory(c.id)}
                 aria-pressed={c.id === category}
               >
-                <span aria-hidden>{c.icon}</span> {c.label}
+                <span aria-hidden>{c.icon}</span> {c.label[lang]}
               </button>
             ))}
           </nav>
@@ -112,24 +120,27 @@ export function ClubsScreen() {
               <span aria-hidden>🔍</span>
               <input
                 type="search"
-                placeholder={`Search ${cat.noun}, districts, trainers…`}
+                placeholder={t(`Search ${cat.noun.en}, districts, trainers…`, 'მოძებნე წრე, უბანი, მწვრთნელი…')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
             <label className="sort-box">
-              Sort
+              {t('Sort', 'დალაგება')}
               <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
                 {SORTS.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.label}
+                    {s.label[lang]}
                   </option>
                 ))}
               </select>
             </label>
           </div>
           <div className="result-count">
-            {ads.length + organic.length} results{query && ` for "${query}"`}
+            {t(
+              `${ads.length + organic.length} results${query && ` for "${query}"`}`,
+              `ნაპოვნია ${ads.length + organic.length}${query && `: „${query}“`}`,
+            )}
           </div>
         </header>
 
@@ -141,37 +152,38 @@ export function ClubsScreen() {
           {organic.map((c) => (
             <ClubCard key={c.id} club={c} onPick={setPicked} />
           ))}
-          {ads.length + organic.length === 0 && <li className="no-results">No clubs match your search.</li>}
+          {ads.length + organic.length === 0 && <li className="no-results">{t('No clubs match your search.', 'ასეთი წრე ვერ მოიძებნა.')}</li>}
         </ul>
         <p className="directory-note">
-          Trainers, prices and ratings are placeholders. Clubs marked <b>Ad</b> are promoted listings.
+          {t('Trainers, prices and ratings are placeholders. Clubs marked Ad are promoted listings.', 'მწვრთნელები, ფასები და შეფასებები პირობითია. „რეკლამა“ აღნიშნავს რეკლამირებულ წრეებს.')}
         </p>
       </div>
 
       {picked && (
         <Dialog
-          title={picked.name}
+          title={picked.name[lang]}
           actions={
             requested
-              ? [{ label: 'Close', primary: true, onClick: () => (setPicked(null), setRequested(false)) }]
+              ? [{ label: t('Close', 'დახურვა'), primary: true, onClick: () => (setPicked(null), setRequested(false)) }]
               : [
-                  { label: 'Request a free trial', primary: true, onClick: () => setRequested(true) },
-                  { label: 'Close', onClick: () => setPicked(null) },
+                  { label: t('Request a free trial', 'უფასო საცდელი გაკვეთილი'), primary: true, onClick: () => setRequested(true) },
+                  { label: t('Close', 'დახურვა'), onClick: () => setPicked(null) },
                 ]
           }
         >
           {requested ? (
             <p>
-              Thanks! The club will contact you about a trial lesson. <em>(Demo: requests aren't sent yet.)</em>
+              {t('Thanks! The club will contact you about a trial lesson.', 'მადლობა! კლუბი დაგიკავშირდება საცდელი გაკვეთილისთვის.')}{' '}
+              <em>{t("(Demo: requests aren't sent yet.)", '(დემო: მოთხოვნა ჯერ არ იგზავნება.)')}</em>
             </p>
           ) : (
             <div className="club-detail">
               <p>
-                📍 {picked.district}: {picked.address}
+                📍 {picked.district[lang]}: {picked.address[lang]}
               </p>
-              <p>👤 Trainer: {picked.trainer}</p>
+              <p>👤 {t('Trainer', 'მწვრთნელი')}: {picked.trainer[lang]}</p>
               <p>
-                🎂 Ages {picked.ages} · ₾{picked.price}/month · {stars(picked.rating)} {picked.rating.toFixed(1)}
+                🎂 {ages(picked, t)} · ₾{picked.price}/{t('month', 'თვე')} · {stars(picked.rating)} {picked.rating.toFixed(1)}
               </p>
               {picked.website && (
                 <p>

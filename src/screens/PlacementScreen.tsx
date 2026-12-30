@@ -18,7 +18,7 @@ import {
 } from '../game/placement';
 import { usePuzzleTest } from '../game/usePuzzleTest';
 import { useLang } from '../i18n/lang';
-import { EXPERIENCE, TEST, puzzleNumber } from '../i18n/strings';
+import { BEST_MOVE, EXPERIENCE, TEST, puzzleNumber } from '../i18n/strings';
 import { LEVELS } from '../modes/levels';
 import { LessonsScreen } from './LessonsScreen';
 
@@ -124,7 +124,7 @@ function LevelTest({ experience, onDone, onLearn }: { experience: Experience; on
       </main>
 
       <Controls
-        side={{ color: solver, top: 'Best move for' }}
+        side={{ color: solver, top: BEST_MOVE[lang] }}
         onDraw={() => {}}
         onResign={() => {}}
         onPrev={() => game.setView(game.view - 1)}
@@ -149,7 +149,7 @@ function LevelTest({ experience, onDone, onLearn }: { experience: Experience; on
             <p>{TEST.startAt[lang]}</p>
             <div className="levelup-badge">{result.level}</div>
             <p>
-              <b>{LEVELS[result.level].title}</b> · Elo {result.elo}
+              <b>{LEVELS[result.level].title[lang]}</b> · Elo {result.elo}
             </p>
           </div>
         </Dialog>

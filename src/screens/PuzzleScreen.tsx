@@ -7,11 +7,11 @@ import { useMoveSounds, useNote, useSpokenLine } from '../game/hooks';
 import { play } from '../game/sound';
 import { applyResult, loadRating, type RatingState } from '../game/rating';
 import { fetchPuzzle, uciToMove, type LoadedPuzzle } from '../modes/lichess';
-import { FIRST_LESSON, JUMP, jumpTitle } from '../i18n/strings';
-import { useLang } from '../i18n/lang';
+import { BEST_MOVE, FIRST_LESSON, JUMP, jumpTitle } from '../i18n/strings';
+import { useLang, useT } from '../i18n/lang';
 import { LEVELS, loadPath, recordSolve, type PathProgress } from '../modes/levels';
 import { PuzzlePath } from '../components/PuzzlePath';
-import { SIDE_NAME } from '../assets/pieces';
+import { kaSide, SIDE_NAME } from '../assets/pieces';
 import { Dialog } from '../components/Dialog';
 import { JumpScreen } from './JumpScreen';
 import { MoveList, SideBanner, XpToast } from '../components/GameBits';
@@ -44,6 +44,7 @@ let greeted = false;
 function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
   const game = useChessGame({ timeMs: null });
   const lang = useLang();
+  const t = useT();
   const [greet] = useState(() => !greeted);
   const [loads, setLoads] = useState(0); // puzzles loaded since the screen opened
   const [puzzle, setPuzzle] = useState<LoadedPuzzle | null>(null);
@@ -146,7 +147,9 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
             setPath(next);
             levelDone = completed;
             if (completed) {
-              say(level + 1 < LEVELS.length ? `Level ${level} complete! Level ${level + 1} unlocked.` : 'You finished the whole path!', 4000);
+              say(level + 1 < LEVELS.length
+                  ? t(`Level ${level} complete! Level ${level + 1} unlocked.`, `მე-${level} დონე დასრულდა! მე-${level + 1} დონე გაიხსნა.`)
+                  : t('You finished the whole path!', 'მთელი გზა გაიარე!'), 4000);
               if (level + 1 < LEVELS.length) later(() => setLevel(level + 1), 2500);
             }
           } else {
@@ -189,7 +192,7 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
     const exp = puzzle?.solution[step];
     if (!exp) return;
     setHint({ from: exp.slice(0, 2) });
-    say('Try moving this piece.', 2000);
+    say(t('Try moving this piece.', 'სცადე ამ ფიგურით სვლა.'), 2000);
   };
 
   const showSolution = () => {
@@ -210,24 +213,27 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
   let says: string;
   const signed = (d: number) => (d >= 0 ? `+${d}` : `${d}`);
   if (note) says = note;
-  else if (status === 'loading') says = 'Fetching a puzzle from Lichess…';
-  else if (status === 'intro') says = `Watch ${SIDE_NAME[other(solver)]}'s move…`;
+  else if (status === 'loading') says = t('Fetching a puzzle from Lichess…', 'ამოცანა მოდის Lichess-დან…');
+  else if (status === 'intro') says = t(`Watch ${SIDE_NAME[other(solver)].en}'s move…`, `უყურე ${kaSide(other(solver), 'ის')} სვლას…`);
   else if (status === 'wrong') {
     const h = getProgress().hearts;
     says = practice
-      ? 'Not quite. Try again!'
-      : `Not quite, that cost a heart. Try again!${h === 0 ? ' No hearts left: next up are practice puzzles.' : ''}`;
+      ? t('Not quite. Try again!', 'მთლად ასე არა. სცადე თავიდან!')
+      : t('Not quite, that cost a heart. Try again!', 'მთლად ასე არა, ერთი გული დაკარგე. სცადე თავიდან!') +
+        (h === 0 ? t(' No hearts left: next up are practice puzzles.', ' გულები აღარ გაქვს: შემდეგ სავარჯიშო ამოცანებია.') : '');
   } else if (status === 'solved') {
     const power = delta != null ? ` Elo ${rating.rating} (${signed(delta)}).` : '';
-    const rated = puzzle ? ` Puzzle rated ${puzzle.rating}.` : '';
+    const rated = puzzle ? t(` Puzzle rated ${puzzle.rating}.`, ` ამოცანის რეიტინგი: ${puzzle.rating}.`) : '';
     says = failed
-      ? `That's the solution.${rated}${power}`
+      ? t("That's the solution.", 'აი, პასუხი.') + rated + power
       : practice
-        ? `Solved! You won a heart back.${rated}`
-        : `Brilliant! Solved.${rated}${power}`;
-  } else if (!game.isLive) says = `Reviewing move ${game.view} of ${game.moves.length}`;
-  else if (step > 0) says = 'Good! Keep going.';
-  else says = practice ? `Practice: find the best move for ${SIDE_NAME[solver]}. Solve it to win a heart back.` : `Find the best move for ${SIDE_NAME[solver]}!`;
+        ? t('Solved! You won a heart back.', 'ამოხსენი! ერთი გული დაიბრუნე.') + rated
+        : t('Brilliant! Solved.', 'ბრწყინვალეა! ამოხსენი.') + rated + power;
+  } else if (!game.isLive) says = t(`Reviewing move ${game.view} of ${game.moves.length}`, `ათვალიერებ სვლას: ${game.view} / ${game.moves.length}`);
+  else if (step > 0) says = t('Good! Keep going.', 'კარგია! განაგრძე.');
+  else says = practice
+      ? t(`Practice: find the best move for ${SIDE_NAME[solver].en}. Solve it to win a heart back.`, `ვარჯიში: იპოვე საუკეთესო სვლა ${kaSide(solver, 'ისთვის')}. ამოხსენი და გულს დაიბრუნებ.`)
+      : t(`Find the best move for ${SIDE_NAME[solver].en}!`, `იპოვე საუკეთესო სვლა ${kaSide(solver, 'ისთვის')}!`);
   // the very first puzzle of the first lesson (mate in 1): a welcome, spoken
   let voice: string | undefined;
   if (greet && loads === 1 && level === 0 && !failed && status === 'solving' && step === 0 && !note) {
@@ -267,15 +273,15 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
       </main>
 
       <Controls
-        side={{ color: solver, top: 'Best move for' }}
+        side={{ color: solver, top: BEST_MOVE[lang] }}
         onDraw={() => {}}
         onResign={showSolution}
-        resignLabel="Show solution"
+        resignLabel={t('Show solution', 'პასუხის ჩვენება')}
         onPrev={() => game.setView(game.view - 1)}
         onNext={() => game.setView(game.view + 1)}
         onHint={onHint}
         onNextAction={() => void load()}
-        nextLabel="Next Puzzle"
+        nextLabel={t('Next Puzzle', 'შემდეგი ამოცანა')}
         canDraw={false}
         canResign={status === 'solving'}
         canPrev={game.view > 0}
@@ -284,7 +290,7 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
       />
 
       {levelUp != null && (
-        <Dialog title={`Level ${levelUp}!`} actions={[{ label: 'Keep going', primary: true, onClick: () => setLevelUp(null) }]}>
+        <Dialog title={t(`Level ${levelUp}!`, `დონე ${levelUp}!`)} actions={[{ label: t('Keep going', 'განაგრძე'), primary: true, onClick: () => setLevelUp(null) }]}>
           <LevelUpBody level={levelUp} />
         </Dialog>
       )}
@@ -293,6 +299,8 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
 }
 
 function LevelUpBody({ level }: { level: number }) {
+  const lang = useLang();
+  const t = useT();
   const r = rewardFor(level);
   const next = nextReward(level);
   return (
@@ -300,15 +308,15 @@ function LevelUpBody({ level }: { level: number }) {
       <div className="levelup-badge">{level}</div>
       {r ? (
         <p>
-          Unlocked: <b>{r.title}</b>. {r.detail}
-          <span className="levelup-soon">coming soon</span>
+          {t('Unlocked:', 'გაიხსნა:')} <b>{r.title[lang]}</b>. {r.detail[lang]}
+          <span className="levelup-soon">{t('coming soon', 'მალე')}</span>
         </p>
       ) : (
-        <p>Your Hero gets stronger with every puzzle you solve.</p>
+        <p>{t('Your Hero gets stronger with every puzzle you solve.', 'ყოველი ამოხსნილი ამოცანა შენს გმირს აძლიერებს.')}</p>
       )}
       {next && (
         <p className="levelup-next">
-          Next at level {next.level}: {next.title}
+          {t(`Next at level ${next.level}:`, `შემდეგი, მე-${next.level} დონეზე:`)} {next.title[lang]}
         </p>
       )}
     </div>
@@ -340,7 +348,7 @@ export function PuzzleScreen() {
           ]}
         >
           <p className="test-dialog-text">
-            <b>{LEVELS[asked].title}</b>
+            <b>{LEVELS[asked].title[lang]}</b>
             <br />
             {JUMP.rules[lang]}
           </p>
