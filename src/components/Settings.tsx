@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import padSettings from '../assets/game/pad-settings.webp';
 import padSettingsOn from '../assets/game/pad-settings-on.webp';
 import { isSoundOn, play, setSoundOn } from '../game/sound';
+import { setLang, useLang } from '../i18n/lang';
+import { LANGUAGE } from '../i18n/strings';
 import { resetProgress } from '../game/reset';
 import { Dialog } from './Dialog';
 import { SpeakerIcon } from './Icons';
@@ -17,6 +19,7 @@ export function SettingsButton({ open, onClick }: { open: boolean; onClick: () =
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [sound, setSound] = useState(isSoundOn);
+  const lang = useLang();
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -52,6 +55,19 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         <span>Sound</span>
         <span className="setting-switch" aria-hidden />
       </button>
+      <div className="setting-row">
+        <span className="setting-icon setting-lang" aria-hidden>
+          Aა
+        </span>
+        <span>{LANGUAGE[lang]}</span>
+        <div className="lang-switch" role="group" aria-label={LANGUAGE[lang]}>
+          {(['en', 'ka'] as const).map((l) => (
+            <button key={l} className={lang === l ? 'lang-on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>
+              {l === 'en' ? 'EN' : 'ქარ'}
+            </button>
+          ))}
+        </div>
+      </div>
       <button className="setting-row" onClick={() => setConfirming(true)}>
         <span className="setting-icon setting-reset" aria-hidden>
           ↺

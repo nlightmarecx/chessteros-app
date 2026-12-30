@@ -48,7 +48,7 @@ button:focus-visible {
 
 /* ---------- stage: full window, everything sized in --u ----------
    --u is 1% of the window height, shrunk on narrow windows so the whole layout
-   (menu + puzzle path + mascot + board + controls ≈ 215u wide) always fits. */
+   (menu + puzzle path + hero + board + controls ≈ 215u wide) always fits. */
 .viewport {
   position: fixed;
   inset: 0;
@@ -299,7 +299,7 @@ button:focus-visible {
   }
 }
 
-/* ---------- mascot column: mascot between two plates, plates hugging the board ---------- */
+/* ---------- Duel's hero column: the hero between two plates, plates hugging the board ---------- */
 .left-col {
   position: relative;
   width: calc(31 * var(--u));
@@ -893,6 +893,12 @@ button:focus-visible {
 /* ---------- portrait: ask to rotate ---------- */
 .rotate-prompt {
   display: none;
+}
+.rotate-full {
+  padding: 10px 22px;
+  border-radius: 12px;
+  background: #fff3d6;
+  color: #5a2a0c;
 }
 @media (orientation: portrait) and (max-width: 1024px) {
   .stage {
@@ -1537,103 +1543,6 @@ button:focus-visible {
   color: #4a2307;
 }
 
-/* ---------- intro page (portrait-first) ---------- */
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: max(14px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
-  background: #fff;
-  color: var(--wood-dark);
-  text-align: center;
-  overflow: hidden;
-}
-.intro-top {
-  width: 100%;
-  max-width: 560px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.lang-switch {
-  display: flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: #f3e6cf;
-  box-shadow: inset 0 0 0 2px #c99140;
-}
-.lang-switch button {
-  min-width: 56px;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--wood-mid);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.lang-switch .lang-on {
-  background: var(--wood-mid);
-  color: var(--cream);
-}
-.intro .intro-sound {
-  width: 76px;
-  height: 76px;
-}
-.intro .intro-sound svg {
-  width: 58%;
-  height: 58%;
-}
-.intro-title {
-  margin: 10px 0 0;
-  font-size: clamp(34px, 6vh, 56px);
-  line-height: 1;
-}
-.intro-tagline {
-  margin: 6px 0 0;
-  font-size: clamp(15px, 2.2vh, 20px);
-  font-weight: 600;
-  color: var(--wood-mid);
-}
-.intro-hero {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  padding-top: 8px;
-}
-.intro-mascot {
-  height: 100%;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: bottom;
-}
-.intro .intro-continue {
-  margin-top: 14px;
-  min-width: min(100%, 320px);
-  padding: 14px 24px;
-  font-size: clamp(17px, 5vw, 22px);
-  white-space: nowrap;
-  border-radius: 14px;
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 0.5s,
-    transform 0.5s;
-}
-.intro .intro-continue-on {
-  opacity: 1;
-  transform: none;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -2022,6 +1931,7 @@ button:focus-visible {
   background: radial-gradient(circle at 50% 35%, #fff, #e8d5ae);
   box-shadow: inset 0 0 0 calc(0.6 * var(--u)) #c99140, 0 calc(0.4 * var(--u)) calc(1 * var(--u)) rgb(60 25 0 / 0.35);
 }
+.bot-portrait svg,
 .bot-portrait img {
   width: 100%;
   height: 100%;
@@ -3145,4 +3055,294 @@ button:focus-visible {
   .lab-thinking button {
     animation: none;
   }
+}
+
+/* ---------- the wide puzzle panel: Elo, level and hearts in one row, a message under them ---------- */
+.path-head-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: calc(1 * var(--u));
+  padding: 0 calc(1 * var(--u));
+}
+.path-head-row .pbox-elo {
+  justify-self: start;
+  flex-direction: row;
+  align-items: baseline;
+  gap: calc(0.7 * var(--u));
+}
+.path-head-row .hearts {
+  justify-self: end;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.path-head-row .heart-timer {
+  flex-basis: 100%;
+  text-align: right;
+}
+.path-head-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.3 * var(--u));
+}
+.path-says {
+  margin: calc(0.4 * var(--u)) 0 0;
+  /* always two lines high, so the map doesn't jump when a message is longer */
+  min-height: calc(5 * var(--u));
+  display: grid;
+  place-items: center;
+  font-size: calc(2.1 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: #ffe9b8;
+}
+.path-col:not(.bot-col) .path-node {
+  scale: 1.25;
+}
+.panel-tab {
+  position: relative;
+}
+.panel-tab-dot {
+  position: absolute;
+  top: calc(0.6 * var(--u));
+  margin-left: calc(0.6 * var(--u));
+  width: calc(1.3 * var(--u));
+  height: calc(1.3 * var(--u));
+  border-radius: 50%;
+  background: #ff5a4d;
+  box-shadow: 0 0 0 calc(0.2 * var(--u)) #fff3d6;
+}
+
+/* the player's colour, where Draw used to be */
+.side-card {
+  width: calc(13.4 * var(--u));
+  padding: calc(0.7 * var(--u)) 0;
+  border-radius: calc(1.6 * var(--u));
+  border: calc(0.45 * var(--u)) solid #c99140;
+  box-shadow: 0 calc(0.6 * var(--u)) 0 #8a5521;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+.side-card img {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+}
+.side-card span {
+  font-size: calc(1.65 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.side-card b {
+  font-size: calc(3 * var(--u));
+}
+.side-card-w {
+  background: linear-gradient(#ffffff, #e4ddd0);
+  color: #2b1d10;
+}
+.side-card-b {
+  background: linear-gradient(#3a3a3a, #121212);
+  color: #f5f0e6;
+}
+.side-card-b img {
+  filter: drop-shadow(0 0 calc(0.3 * var(--u)) #fff);
+}
+
+/* ---------- Your Hero: who you are, and the hero you build ---------- */
+.coin {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  vertical-align: -0.2em;
+  background: radial-gradient(circle at 35% 30%, #fff0a8, #f0b429 55%, #b8741a);
+  box-shadow: inset 0 0 0 0.12em #ffe48a, inset 0 0 0 0.2em #c98a1e, 0 0.08em 0 #7a4a10;
+}
+.xp-toast-coins {
+  color: #ffd86b;
+  font-weight: 700;
+}
+.hero-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hero-stats {
+  padding: calc(1 * var(--u)) calc(2 * var(--u)) calc(1.3 * var(--u));
+  background: linear-gradient(#7a4a22, #5e3615);
+  color: #fff3d6;
+  box-shadow: 0 calc(0.4 * var(--u)) calc(1 * var(--u)) rgb(40 15 0 / 0.35);
+  z-index: 1;
+}
+.hero-stats .pbox-name {
+  font-size: calc(3 * var(--u));
+}
+.hero-stats .pbox-name-text {
+  flex: 0 1 auto;
+}
+.hero-numbers {
+  display: flex;
+  align-items: center;
+  gap: calc(1.6 * var(--u));
+  margin-top: calc(0.6 * var(--u));
+}
+.hero-coins {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(0.7 * var(--u));
+  font-size: calc(3 * var(--u));
+  color: #ffd86b;
+}
+.hero-build {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background-size: cover;
+  background-position: 42% 100%;
+}
+.hero-options {
+  flex: none;
+  width: calc(33 * var(--u));
+  margin: calc(1.4 * var(--u)) 0 calc(1.4 * var(--u)) calc(1.4 * var(--u));
+  padding: calc(1 * var(--u)) calc(1.4 * var(--u));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(0.7 * var(--u));
+  border-radius: calc(1.8 * var(--u));
+  background: rgb(255 243 214 / 0.94);
+  box-shadow: inset 0 0 0 calc(0.4 * var(--u)) #c99140, 0 calc(0.6 * var(--u)) calc(1.2 * var(--u)) rgb(40 20 0 / 0.35);
+  color: #4a2307;
+}
+.hero-row-label {
+  display: block;
+  margin-bottom: calc(0.3 * var(--u));
+  font-size: calc(1.7 * var(--u));
+  font-weight: 700;
+  color: #8a4b1c;
+}
+.hero-choice {
+  display: flex;
+  gap: calc(0.5 * var(--u));
+}
+.hero-choice button {
+  flex: 1;
+  height: calc(4.6 * var(--u));
+  border-radius: calc(1 * var(--u));
+  background: #ecd6ab;
+  font-size: calc(1.95 * var(--u));
+  font-weight: 700;
+}
+.hero-choice .choice-on {
+  background: linear-gradient(#4aa23c, #2a6e25);
+  color: #fff;
+}
+.hero-arrows {
+  display: flex;
+  align-items: center;
+  border-radius: calc(1 * var(--u));
+  background: #ecd6ab;
+}
+.hero-arrows b {
+  flex: 1;
+  text-align: center;
+  font-size: calc(2.1 * var(--u));
+}
+.hero-arrows button {
+  width: calc(6 * var(--u));
+  height: calc(4.6 * var(--u));
+  border-radius: calc(1 * var(--u));
+  background: linear-gradient(#c98242, #9a5522);
+  color: #fff3d6;
+  font-size: calc(3.6 * var(--u));
+  font-weight: 700;
+  line-height: 0.8;
+}
+.hero-swatches {
+  display: flex;
+  gap: calc(0.6 * var(--u));
+}
+.swatch {
+  flex: 1;
+  height: calc(4.2 * var(--u));
+  border-radius: calc(0.9 * var(--u));
+  background: var(--c);
+  box-shadow: inset 0 0 0 calc(0.2 * var(--u)) rgb(60 25 0 / 0.35);
+}
+.swatch-on {
+  box-shadow: inset 0 0 0 calc(0.3 * var(--u)) #fff, 0 0 0 calc(0.45 * var(--u)) #2a6e25;
+}
+.hero-clothes {
+  display: block;
+  font-size: calc(2 * var(--u));
+  font-weight: 700;
+  line-height: 1.15;
+}
+.hero-clothes small {
+  display: block;
+  font-size: calc(1.5 * var(--u));
+  font-weight: 600;
+  opacity: 0.75;
+}
+.hero-options .hero-random {
+  flex: none;
+  font-size: calc(2.2 * var(--u));
+  padding: calc(1 * var(--u));
+}
+.hero-stage {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.hero-figure {
+  position: absolute;
+  inset: calc(1 * var(--u)) 0 calc(4 * var(--u));
+  width: 100%;
+  height: calc(100% - 5 * var(--u));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-breath {
+    animation: hero-breath 3.4s ease-in-out infinite;
+  }
+}
+@keyframes hero-breath {
+  50% {
+    transform: scaleY(1.012);
+  }
+}
+
+/* EN / ქარ in Settings */
+.setting-lang {
+  display: grid;
+  place-items: center;
+  font-size: calc(2.4 * var(--u));
+  font-weight: 700;
+}
+.lang-switch {
+  margin-left: auto;
+  display: flex;
+  padding: calc(0.4 * var(--u));
+  border-radius: 99px;
+  background: #f3e6cf;
+  box-shadow: inset 0 0 0 calc(0.25 * var(--u)) #c99140;
+}
+.lang-switch button {
+  min-width: calc(7 * var(--u));
+  padding: calc(0.6 * var(--u)) calc(1.2 * var(--u));
+  border-radius: 99px;
+  color: var(--wood-mid);
+  font-size: calc(2.1 * var(--u));
+  font-weight: 700;
+}
+.lang-switch .lang-on {
+  background: var(--wood-mid);
+  color: var(--cream);
 }

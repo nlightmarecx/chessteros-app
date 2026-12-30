@@ -31,6 +31,7 @@ npm run deploy     # build and publish to GitHub Pages (gh-pages branch)
 - Whose move it is: the clock of the side to move glows, and its name plate shows a pulsing **TO MOVE** tag.
 - Click-to-move or drag-and-drop, with legal-move dots, last-move and check highlights.
 - **Puzzle path**: a Duolingo-style road of 15 levels, from Level 0 (Mate in 1, easiest) up to a grandmaster mix. Each level is a Lichess theme at a set difficulty. Solve 5 cleanly to unlock the next. Progress is saved in the browser (`modes/levels.ts`).
+- **Your Hero** (`hero/`): the tab next to Progress. The player's name, Elo, level, XP and coins (1 per 10 XP), and a hero they build: gender, race, skin, face, hair, beard, hair color and height, in plain stone age clothes. The hero is drawn as SVG from the saved choices and also stands in Duel.
 - **Houses**: five house banners (Kyoto, Memphis, Athens, Oslo, Lyon) with points, rank and Join. Points are placeholders, and the house avatars are stand-ins.
 - **Clubs**: a search-engine-style directory of after-school clubs in Tbilisi (chess, robotics & STEAM, sports, arts & literature) with search, sort and two promoted "Ad" slots on top. Pick opens the details and a trial-lesson request (demo). Names and addresses are researched. Trainers, prices and ratings are placeholders (`modes/clubs.ts`).
 - A small alpha-beta engine (Web Worker) powers the Duel hint. A "vs bot" mode is ready but not in the menu yet (`<GameScreen mode="bot" />`).
@@ -52,7 +53,7 @@ src/
   game/sound.ts           sound effects + mute setting
   engine/                 bot / hint engine (engine.ts) and its Web Worker wrapper
   modes/                  menu definitions and the puzzle list
-  components/             Board, Clock, Controls, Mascot, SideMenu, Dialog, ...
+  components/             Board, Clock, Controls, TalkingHero, SideMenu, Dialog, ...
 scripts/                  asset pipeline and puzzle checker
 ```
 
@@ -63,4 +64,4 @@ The whole UI sits on a fixed 16:9 stage that scales to fit the window. All sizes
 - Stronger bot: swap `engine/engine.ts` for Stockfish WASM, keeping the `askEngine` call the same. Add difficulty levels.
 - Puzzles: themes and difficulty filters, streaks, and a server-side rating once accounts exist.
 - Houses / Clubs / online Duel: accounts plus a realtime backend (e.g. Supabase or a WebSocket server), with chat and challenges.
-- Art: there's no Viking mascot yet (the scholar avatars stand in for it).
+- Your Hero: a shop where coins buy new clothes.

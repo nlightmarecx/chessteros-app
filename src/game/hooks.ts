@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Move } from 'chess.js';
-import { play } from './sound';
+import { getLang } from '../i18n/lang';
+import { isSoundOn, play } from './sound';
+import { speak } from './voice';
 
 /** Plays the right sound whenever a move is added to the list. */
 export function useMoveSounds(moves: Move[]) {
@@ -26,4 +28,15 @@ export function useNote() {
   }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   return { note, say };
+}
+
+/** Says a recorded line (key in game/voice.ts) once per page load, when the sound is on. */
+export function useSpokenLine(key: string | undefined, text: string) {
+  useEffect(() => {
+    if (!key || !isSoundOn()) return;
+    const speech = speak(key, text, getLang(), { once: true });
+    return speech.stop;
+    // the text belongs to the key
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [key]);
 }

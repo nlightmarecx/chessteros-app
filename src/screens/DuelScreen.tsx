@@ -4,10 +4,11 @@ import { Board } from '../components/Board';
 import { Controls } from '../components/Controls';
 import { Dialog } from '../components/Dialog';
 import { LeftColumn } from '../components/LeftColumn';
-import type { MascotMood } from '../components/Mascot';
 import { MoveList, SideBanner, SideChip, XpToast } from '../components/GameBits';
 import { PlayerHud } from '../components/PlayerHud';
-import { PanelTabs, usePanelTab } from '../components/PuzzlePath';
+import { PanelTabs, usePanelTab, type PanelTab } from '../components/PuzzlePath';
+import { HeroFigure } from '../hero/HeroFigure';
+import { useHero } from '../hero/hero';
 import { useChessGame, type GameResult, type MoveInput } from '../game/useChessGame';
 import { useMoveSounds } from '../game/hooks';
 import { play } from '../game/sound';
@@ -35,6 +36,11 @@ function style(power: number) {
   if (power < 1800) return { depth: 3, noise: 40 };
   return { depth: 3, noise: 0 };
 }
+
+const DUEL_TABS: [PanelTab, string][] = [
+  ['map', 'Your Hero'],
+  ['moves', 'Notation'],
+];
 
 const RIVAL_NAMES = ['Tamar', 'Davit', 'Medea', 'Amirani', 'Nino', 'Erekle', 'Ketevan', 'Giorgi'];
 const MAX_PLIES = 160; // a watched game shouldn't run forever: after this the position is judged
@@ -112,6 +118,7 @@ interface Challenge {
 export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   const game = useChessGame({ timeMs: null });
   const progress = useProgress();
+  const { hero } = useHero();
   const house = getMyHouse();
   const [tab, setTab] = usePanelTab('duel', 'map');
   const [phase, setPhase] = useState<Phase>('ready');
@@ -314,17 +321,15 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
     window.setTimeout(() => setShowResult(true), 900);
   }, [result, match]);
 
-  // ---- mascot ---------------------------------------------------------------
+  // ---- what the hero says ---------------------------------------------------------------
   const planLeft = plan ? Math.max(0, (paused ? plan.remaining : plan.endsAt - now) / 1000) : 0;
   let says: string;
-  let mood: MascotMood = 'happy';
   if (phase === 'ready')
     says =
       left > 0
         ? `Your Hero is ready, Elo ${power}. Press Find match and watch it play!`
         : `No rated Duels left today. You can still watch practice matches, or train on puzzles.`;
   else if (phase === 'playing' && match) {
-    mood = heroTurn ? 'thinking' : 'serious';
     if (note) says = note;
     else if (paused) says = 'Paused. Press Resume to keep watching.';
     else if (challenge) says = `Stop! Find the best move for ${SIDE_NAME[match.you]}.`;
@@ -345,11 +350,11 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   return (
     <>
       <aside className="path-col bot-col" aria-label="Your Hero">
-        <PanelTabs tab={tab} onTab={setTab} labels={{ map: 'Your Hero', moves: 'Notation' }} />
+        <PanelTabs tab={tab} onTab={setTab} tabs={DUEL_TABS} />
         {tab === 'map' ? (
           <div className="bot-card">
             <div className="bot-portrait" style={house ? { ['--house' as string]: house.text } : undefined}>
-              {house ? <img src={house.avatar} alt={house.figure} draggable={false} /> : <span className="bot-portrait-empty">?</span>}
+              <HeroFigure hero={hero} bust />
             </div>
             <h2 className="bot-name">{house ? `${house.name}'s champion` : 'Your Hero'}</h2>
             <div className="bot-power">
@@ -418,7 +423,6 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
           toMove: phase === 'playing' && turn === plates.you,
           you: true,
         }}
-        mood={mood}
         says={says}
       />
 
@@ -473,6 +477,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
       </main>
 
       <Controls
+        side={{ color: plates.you, top: 'Your Hero is' }}
         onDraw={() => {}}
         onResign={() => {}}
         onPrev={() => game.setView(game.view - 1)}
