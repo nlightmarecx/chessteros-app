@@ -1,43 +1,45 @@
+import type { Text } from '../i18n/lang';
+
 export type StepId = 'concept' | 'sculpt' | 'fill' | 'mold' | 'print' | 'materials' | 'cast';
 export type VariantId = 'square' | 'gable' | 'round' | 'crown';
 export type MaterialId = 'plaster' | 'stone' | 'epoxy' | 'silicone';
 
-export const STEPS: { id: StepId; label: string }[] = [
-  { id: 'concept', label: 'Concept' },
-  { id: 'sculpt', label: 'Sculpt' },
-  { id: 'fill', label: 'Fill gaps' },
-  { id: 'mold', label: 'Mold' },
-  { id: 'print', label: 'Print' },
-  { id: 'materials', label: 'Materials' },
-  { id: 'cast', label: 'Cast' },
+export const STEPS: { id: StepId; label: Text }[] = [
+  { id: 'concept', label: { en: 'Concept', ka: 'იდეა' } },
+  { id: 'sculpt', label: { en: 'Sculpt', ka: '3D მოდელი' } },
+  { id: 'fill', label: { en: 'Fill gaps', ka: 'შევსება' } },
+  { id: 'mold', label: { en: 'Mold', ka: 'ყალიბი' } },
+  { id: 'print', label: { en: 'Print', ka: 'ბეჭდვა' } },
+  { id: 'materials', label: { en: 'Materials', ka: 'მასალა' } },
+  { id: 'cast', label: { en: 'Cast', ka: 'ჩამოსხმა' } },
 ];
 
-export const VARIANTS: { id: VariantId; label: string }[] = [
-  { id: 'square', label: 'Battlements' },
-  { id: 'gable', label: 'Gabled roof' },
-  { id: 'round', label: 'Round tower' },
-  { id: 'crown', label: 'Grapevine' },
+export const VARIANTS: { id: VariantId; label: Text }[] = [
+  { id: 'square', label: { en: 'Battlements', ka: 'ქონგურები' } },
+  { id: 'gable', label: { en: 'Gabled roof', ka: 'ორფერდა სახურავი' } },
+  { id: 'round', label: { en: 'Round tower', ka: 'მრგვალი კოშკი' } },
+  { id: 'crown', label: { en: 'Grapevine', ka: 'ვაზი' } },
 ];
 
 export interface Material {
   id: MaterialId;
-  label: string;
+  label: Text;
   swatch: string;
-  feel: string;
+  feel: Text;
   /** who can pour it */
-  safety: string;
+  safety: Text;
   adultOnly: boolean;
   /** grams to buy per cm³ of piece, rough figures */
   gramsPerCm3: number;
-  wait: string;
+  wait: Text;
 }
 
 // Rough, typical figures for the concept. Check them against the real products before anything is sold.
 export const MATERIALS: Material[] = [
-  { id: 'plaster', label: 'Plaster', swatch: '#f4efe4', feel: 'White and matte, easy to paint', safety: 'Good first material, with an adult nearby', adultOnly: false, gramsPerCm3: 1.2, wait: 'about 45 minutes' },
-  { id: 'stone', label: 'Stone powder', swatch: '#a59a8b', feel: 'Heavy and cool, like carved rock', safety: 'An adult mixes the powder', adultOnly: false, gramsPerCm3: 1.7, wait: 'about 1 hour' },
-  { id: 'epoxy', label: 'Epoxy', swatch: '#1f6f8f', feel: 'Glossy and see-through', safety: 'Adults only: gloves and fresh air', adultOnly: true, gramsPerCm3: 1.1, wait: 'about 24 hours' },
-  { id: 'silicone', label: 'Silicone', swatch: '#e27d6c', feel: 'Soft and squishy', safety: 'An adult mixes the two parts', adultOnly: false, gramsPerCm3: 1.15, wait: 'about 6 hours' },
+  { id: 'plaster', label: { en: 'Plaster', ka: 'თაბაშირი' }, swatch: '#f4efe4', feel: { en: 'White and matte, easy to paint', ka: 'თეთრი და მქრქალი, ადვილად იღებება' }, safety: { en: 'Good first material, with an adult nearby', ka: 'კარგია დასაწყისისთვის, უფროსთან ერთად' }, adultOnly: false, gramsPerCm3: 1.2, wait: { en: 'about 45 minutes', ka: 'დაახლოებით 45 წუთი' } },
+  { id: 'stone', label: { en: 'Stone powder', ka: 'ქვის ფხვნილი' }, swatch: '#a59a8b', feel: { en: 'Heavy and cool, like carved rock', ka: 'მძიმე და გრილი, როგორც ნათალი ქვა' }, safety: { en: 'An adult mixes the powder', ka: 'ფხვნილს უფროსი ურევს' }, adultOnly: false, gramsPerCm3: 1.7, wait: { en: 'about 1 hour', ka: 'დაახლოებით 1 საათი' } },
+  { id: 'epoxy', label: { en: 'Epoxy', ka: 'ეპოქსიდი' }, swatch: '#1f6f8f', feel: { en: 'Glossy and see-through', ka: 'პრიალა და გამჭვირვალე' }, safety: { en: 'Adults only: gloves and fresh air', ka: 'მხოლოდ უფროსებისთვის: ხელთათმანი და სუფთა ჰაერი' }, adultOnly: true, gramsPerCm3: 1.1, wait: { en: 'about 24 hours', ka: 'დაახლოებით 24 საათი' } },
+  { id: 'silicone', label: { en: 'Silicone', ka: 'სილიკონი' }, swatch: '#e27d6c', feel: { en: 'Soft and squishy', ka: 'რბილი და დრეკადი' }, safety: { en: 'An adult mixes the two parts', ka: 'ორ ნაწილს უფროსი ურევს' }, adultOnly: false, gramsPerCm3: 1.15, wait: { en: 'about 6 hours', ka: 'დაახლოებით 6 საათი' } },
 ];
 
 /** Rough volume in cm³ of a tower piece this many millimetres tall. */
