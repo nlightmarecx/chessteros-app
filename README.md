@@ -23,8 +23,9 @@ npm run deploy     # build and publish to GitHub Pages (gh-pages branch)
 ## What works
 
 - **Puzzles** (the app opens here): random puzzles from the public [Lichess API](https://lichess.org/api#tag/Puzzles) (`/api/puzzle/next`, no account needed). The opponent's last move is played first, then you solve. Opponent replies play automatically, and any mating move is accepted. There's a hint (highlights the piece to move), Show solution (flag) and Next Puzzle. If Lichess can't be reached, it falls back to built-in puzzles.
-- **Starting level test** (`game/placement.ts`): new players first solve 5 puzzles (up to 7 while they miss none). Each answer makes the next puzzle harder or easier. The result sets their Elo and the level they start on. No hearts or XP during the test. Settings > Start over resets the progress and runs it again.
-- **Puzzle rating**: your Elo, starting at 600, goes up or down against each puzzle's Lichess rating. It's saved in the browser. A wrong first try or using Show solution counts as a loss.
+- **Starting level** (`game/placement.ts`): new players say how well they know chess. Beginners get 9 short lessons on how the pieces move (`game/lessons.ts`) and start at Elo 400. Others take a test that gets harder or easier with every answer: at least 5 puzzles, until they miss two, 10 at most (three misses in a row end it early and offer the lessons). No hearts or XP. Settings > Start over runs it again.
+- **Jump ahead** (`game/jump.ts`): tap a locked level and solve 4 of 5 puzzles from the levels in between to open it. Costs no hearts; Elo and XP count.
+- **Puzzle rating** (`game/rating.ts`): your Elo goes up or down against each puzzle's Lichess rating, with the Glicko formula: big steps while the rating is new, about 17 points for an even puzzle once it has settled. It's saved in the browser. A wrong first try or using Show solution counts as a loss.
 - **Duel**: local two-player game with full rules (chess.js): castling, en passant, promotion picker, check, mate, stalemate, repetition, 50-move rule and insufficient material.
 - 5:00 clocks for each side. Each clock starts after that side's first move. Running out of time loses, or draws if the opponent can't mate.
 - Draw offer (the other side accepts or declines), resign, and stepping back/forward through the moves (also with the ← → keys).

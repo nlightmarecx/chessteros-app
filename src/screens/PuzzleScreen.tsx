@@ -9,12 +9,13 @@ import { useMoveSounds, useNote } from '../game/hooks';
 import { play } from '../game/sound';
 import { applyResult, loadRating, type RatingState } from '../game/rating';
 import { fetchPuzzle, uciToMove, type LoadedPuzzle } from '../modes/lichess';
-import { FIRST_LESSON } from '../i18n/strings';
+import { FIRST_LESSON, JUMP, jumpTitle } from '../i18n/strings';
 import { useLang } from '../i18n/lang';
 import { LEVELS, loadPath, recordSolve, type PathProgress } from '../modes/levels';
 import { PuzzlePath } from '../components/PuzzlePath';
 import { SIDE_NAME } from '../assets/pieces';
 import { Dialog } from '../components/Dialog';
+import { JumpScreen } from './JumpScreen';
 import { MoveList, SideBanner, TaskBox, XpToast } from '../components/GameBits';
 import { PlayerBox } from '../components/PlayerHud';
 import { getProgress, loseHeart, nextReward, recordPuzzleSolved, rewardFor, type Gain } from '../game/progress';
@@ -43,7 +44,7 @@ const other = (c: Color): Color => (c === 'w' ? 'b' : 'w');
 /** Shota greets the first lesson once per page load. */
 let greeted = false;
 
-export function PuzzleScreen() {
+function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
   const game = useChessGame({ timeMs: null });
   const lang = useLang();
   const [greet] = useState(() => !greeted);
@@ -247,6 +248,7 @@ export function PuzzleScreen() {
         progress={path}
         current={level}
         onSelect={setLevel}
+        onJump={onJump}
         moves={<MoveList moves={game.moves} startsWithBlack={puzzle ? new Chess(puzzle.startFen).turn() === 'b' : false} view={game.view} />}
       />
       <LeftColumn
@@ -318,5 +320,40 @@ function LevelUpBody({ level }: { level: number }) {
         </p>
       )}
     </div>
+  );
+}
+
+/** The puzzle path, and the test that opens when a locked level is tapped. */
+export function PuzzleScreen() {
+  const lang = useLang();
+  const [asked, setAsked] = useState<number | null>(null); // locked level that was tapped
+  const [jump, setJump] = useState<number | null>(null); // level the running test is for
+  if (jump != null) return <JumpScreen to={jump} onDone={() => setJump(null)} />;
+  return (
+    <>
+      <PuzzleGame onJump={setAsked} />
+      {asked != null && (
+        <Dialog
+          title={jumpTitle(asked)[lang]}
+          actions={[
+            { label: JUMP.cancel[lang], onClick: () => setAsked(null) },
+            {
+              label: JUMP.start[lang],
+              primary: true,
+              onClick: () => {
+                setJump(asked);
+                setAsked(null);
+              },
+            },
+          ]}
+        >
+          <p className="test-dialog-text">
+            <b>{LEVELS[asked].title}</b>
+            <br />
+            {JUMP.rules[lang]}
+          </p>
+        </Dialog>
+      )}
+    </>
   );
 }
