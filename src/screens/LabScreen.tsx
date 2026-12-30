@@ -6,6 +6,7 @@ import wq from '../assets/pieces-classic/wq.svg';
 import wk from '../assets/pieces-classic/wk.svg';
 import wp from '../assets/pieces-classic/wp.svg';
 import { useLang, useT } from '../i18n/lang';
+import { DRAWS_A_DAY, MAX_WORDS, canDraw, draw, drawsLeft, latestDrawing, pick, type DrawError, type Drawing } from '../lab/draw';
 import { createLab } from '../lab/scene';
 import { MATERIALS, STEPS, VARIANTS, baseWidth, pieceVolume, type MaterialId, type StepId, type VariantId } from '../lab/data';
 
@@ -16,7 +17,8 @@ const LAYER_MM = 0.05;
 
 /**
  * The Laboratory: design a chess piece, make it castable, mold it, print the mold, cast it.
- * This is a clickable UI concept: one sample piece, and nothing is generated, ordered or saved.
+ * The first step is real: it draws what the player describes (lab/draw.ts). The steps after it are still a
+ * clickable concept with one sample piece, and nothing is ordered or saved.
  */
 export default function LabScreen() {
   const lang = useLang();
@@ -24,6 +26,9 @@ export default function LabScreen() {
   const [step, setStep] = useState<StepId>('concept');
   const [variant, setVariant] = useState<VariantId>('square');
   const [pics, setPics] = useState<Record<string, string>>({});
+  const [drawing, setDrawing] = useState<Drawing | null>(latestDrawing); // null = still showing the sample pictures
+  const [typed, setTyped] = useState<string | null>(() => latestDrawing()?.words ?? null); // null = the sample words
+  const [problem, setProblem] = useState<DrawError | null>(null);
   const [thinking, setThinking] = useState(false);
   const [height, setHeight] = useState(80);
   const [overhangFilled, setOverhang] = useState(false);
@@ -60,11 +65,23 @@ export default function LabScreen() {
     lab.current?.show({ step, variant, overhangFilled, windowsFilled, moldOpen, printed, poured, unmolded, material });
   }, [step, variant, overhangFilled, windowsFilled, moldOpen, printed, poured, unmolded, material, pics]);
 
-  useEffect(() => {
-    if (!thinking) return;
-    const id = window.setTimeout(() => setThinking(false), 1400); // stands in for the picture generator
-    return () => clearTimeout(id);
-  }, [thinking]);
+  const words = typed ?? SAMPLE_PROMPT[lang];
+  const drawIt = async () => {
+    setThinking(true);
+    setProblem(null);
+    const got = await draw(words.trim());
+    if (typeof got === 'string') setProblem(got);
+    else setDrawing(got);
+    setThinking(false);
+  };
+  const problems: Record<DrawError, string> = {
+    unfit: t('I can’t draw that one. Try another idea!', 'ამას ვერ დავხატავ. სხვა იდეა სცადე!'),
+    slow: t('Too many drawings at once. Wait a minute and try again.', 'ერთდროულად ბევრი ნახატია. ერთი წუთი დაიცადე და თავიდან სცადე.'),
+    usedup: t('The paint has run out for today. Come back tomorrow!', 'დღეს საღებავი გათავდა. ხვალ დაბრუნდი!'),
+    mine: t(`You used your ${DRAWS_A_DAY} drawings for today. Come back tomorrow!`, `დღევანდელი ${DRAWS_A_DAY} ნახატი უკვე გამოიყენე. ხვალ დაბრუნდი!`),
+    failed: t('The drawing didn’t work. Try again.', 'დახატვა ვერ მოხერხდა. თავიდან სცადე.'),
+    off: t('Drawing isn’t switched on yet.', 'ხატვა ჯერ ჩართული არ არის.'),
+  };
 
   // hold the button to pour
   const full = poured >= 1;
@@ -113,13 +130,24 @@ export default function LabScreen() {
         {failed && <p className="lab-fail">{t('This device can\'t show 3D, so the piece is hidden. The steps still work.', 'ეს მოწყობილობა 3D-ს ვერ აჩვენებს, ამიტომ ფიგურა არ ჩანს. ნაბიჯები მაინც მუშაობს.')}</p>}
         {step === 'concept' && (
           <div className={`lab-pics${thinking ? ' lab-thinking' : ''}`}>
-            {VARIANTS.map((v) => (
+            {drawing?.pictures.map((src, i) => (
+              <button key={i} className={i === drawing.picked ? 'lab-pic-on' : ''} onClick={() => setDrawing(pick(i))} aria-pressed={i === drawing.picked}>
+                <img className="lab-drawn" src={src} alt={`${drawing.words} ${i + 1}`} draggable={false} />
+              </button>
+            ))}
+            {!drawing && VARIANTS.map((v) => (
               <button key={v.id} className={v.id === variant ? 'lab-pic-on' : ''} onClick={() => setVariant(v.id)} aria-pressed={v.id === variant}>
                 {pics[v.id] && <img src={pics[v.id]} alt="" draggable={false} />}
                 <span>{v.label[lang]}</span>
               </button>
             ))}
           </div>
+        )}
+        {step !== 'concept' && drawing && (
+          <figure className="lab-mine">
+            <img src={drawing.pictures[drawing.picked]} alt={drawing.words} draggable={false} />
+            <figcaption>{t('Your picture. Turning it into 3D comes later; this is a sample tower.', 'შენი სურათი. მისი 3D-დ გადაქცევა მოგვიანებით დაემატება. ეს კოშკი ნიმუშია.')}</figcaption>
+          </figure>
         )}
         {step !== 'concept' && !failed && <span className="lab-hint">{t('Drag to turn', 'გადააადგილე, რომ მოაბრუნო')}</span>}
       </section>
@@ -130,19 +158,31 @@ export default function LabScreen() {
             <h2>{t('What will you make?', 'რას შექმნი?')}</h2>
             <label className="lab-field">
               {t('Describe your piece', 'აღწერე შენი ფიგურა')}
-              <textarea key={lang} rows={3} defaultValue={SAMPLE_PROMPT[lang]} />
+              <textarea rows={3} maxLength={MAX_WORDS} value={words} onChange={(e) => setTyped(e.target.value)} disabled={thinking} />
             </label>
-            <button className="wood-btn" onClick={() => setThinking(true)} disabled={thinking}>
+            <button className="wood-btn" onClick={() => void drawIt()} disabled={thinking || !words.trim()}>
               {thinking ? t('Drawing…', 'ვხატავ…') : t('Draw 4 new ideas', 'დახატე 4 ახალი იდეა')}
             </button>
-            <p>{t('Pick the picture you like best. You can change the words and draw again.', 'აირჩიე სურათი, რომელიც ყველაზე მეტად მოგწონს. შეგიძლია ტექსტი შეცვალო და თავიდან დახატო.')}</p>
-            {next(t('Make it 3D', 'გადააქციე 3D-დ'))}
+            {problem && <p className="lab-problem" role="alert">{problems[problem]}</p>}
+            {canDraw ? (
+              !problem && (
+                <p>
+                  {t(
+                    `Pick your favorite, or draw again: ${drawsLeft()} left today. A computer draws them. Don’t write your name.`,
+                    `აირჩიე საუკეთესო ან თავიდან დახატე: დღეს დაგრჩა ${drawsLeft()}. სურათებს კომპიუტერი ხატავს. შენი სახელი არ დაწერო.`,
+                  )}
+                </p>
+              )
+            ) : (
+              <p>{t('Pick the picture you like best. You can change the words and draw again.', 'აირჩიე სურათი, რომელიც ყველაზე მეტად მოგწონს. შეგიძლია ტექსტი შეცვალო და თავიდან დახატო.')}</p>
+            )}
+            {next(drawing ? t('See the next steps', 'ნახე შემდეგი ნაბიჯები') : t('Make it 3D', 'გადააქციე 3D-დ'))}
           </>
         )}
 
         {step === 'sculpt' && (
           <>
-            <h2>{t('Your picture is now 3D', 'შენი სურათი უკვე 3D-ა')}</h2>
+            <h2>{drawing ? t('A sample tower in 3D', 'ნიმუში კოშკი 3D-ში') : t('Your picture is now 3D', 'შენი სურათი უკვე 3D-ა')}</h2>
             <label className="lab-field">
               <span>
                 {t('Height', 'სიმაღლე')} <b>{height} {t('mm', 'მმ')}</b>
@@ -331,7 +371,7 @@ export default function LabScreen() {
           <img key={src} src={src} alt="" className={i === ROOK ? (unmolded ? 'lab-made' : 'lab-making') : ''} />
         ))}
         <b>{t(`${unmolded ? 1 : 0} of 6 made`, `მზადაა ${unmolded ? 1 : 0} / 6`)}</b>
-        <small>{t('Concept with one sample piece. Nothing is generated or ordered yet.', 'ეს ჯერ მხოლოდ იდეაა ერთი ნიმუშით. არაფერი იქმნება და არაფერი შეიკვეთება.')}</small>
+        <small>{canDraw ? t('The pictures are real. The steps after them still show one sample piece, and nothing is ordered.', 'სურათები ნამდვილად იხატება. შემდეგი ნაბიჯები ჯერ ერთ ნიმუშს აჩვენებს და არაფერი შეიკვეთება.') : t('Concept with one sample piece. Nothing is generated or ordered yet.', 'ეს ჯერ მხოლოდ იდეაა ერთი ნიმუშით. არაფერი იქმნება და არაფერი შეიკვეთება.')}</small>
       </footer>
     </main>
   );

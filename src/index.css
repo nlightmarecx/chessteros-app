@@ -2972,6 +2972,36 @@ button:focus-visible {
   height: 100%;
   object-fit: contain;
 }
+.lab-pics .lab-drawn {
+  object-fit: cover;
+}
+.lab-shelf > b {
+  white-space: nowrap;
+}
+.lab-mine {
+  position: absolute;
+  left: calc(2 * var(--u));
+  top: calc(2 * var(--u));
+  width: calc(24 * var(--u));
+  margin: 0;
+  font-size: calc(2.4 * var(--u));
+  line-height: 1.3;
+  pointer-events: none;
+}
+.lab-mine img {
+  display: block;
+  width: 100%;
+  margin-bottom: calc(1 * var(--u));
+  border-radius: calc(1.4 * var(--u));
+  box-shadow: 0 0 0 calc(0.4 * var(--u)) #ffd86b;
+}
+.lab-panel .lab-problem {
+  padding: calc(1.2 * var(--u)) calc(1.6 * var(--u));
+  border-radius: calc(1.2 * var(--u));
+  background: #a92c1f;
+  color: #fff;
+  font-weight: 600;
+}
 .lab-pics span {
   position: absolute;
   left: calc(1.4 * var(--u));
