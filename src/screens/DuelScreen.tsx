@@ -116,6 +116,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   const [tab, setTab] = usePanelTab('duel', 'map');
   const [phase, setPhase] = useState<Phase>('ready');
   const [match, setMatch] = useState<Match | null>(null);
+  const [matchNo, setMatchNo] = useState(0); // a new match starts with a clean board
   const [fast, setFast] = useState(false);
   const [paused, setPaused] = useState(false);
   const [gain, setGain] = useState<Gain | null>(null);
@@ -157,6 +158,7 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
       rival: { name: RIVAL_NAMES[Math.floor(Math.random() * RIVAL_NAMES.length)], power: rivalPower },
       rated: duelsLeft(progress) > 0,
     });
+    setMatchNo((n) => n + 1);
     game.reset();
     setGain(null);
     setFast(false);
@@ -251,8 +253,9 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   };
 
   /** The player moves a piece: a command during a pre-move, or the answer to a challenge. */
-  const onPlayerMove = (input: MoveInput) => {
+  const onPlayerMove = (input: MoveInput, premoved = false) => {
     if (!match || paused) return;
+    if (premoved && challenge) return; // a challenge needs a fresh look, so a pre-move never answers it
     if (challenge && !challenge.answered) {
       const ch = challenge;
       const after = new Chess(ch.fen);
@@ -341,6 +344,8 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
   const other: Color = plates.you === 'w' ? 'b' : 'w';
   const tipSkill = skills.filter((s) => s.train != null).sort((a, b) => a.solved / a.max - b.solved / b.max)[0];
   const playerCanMove = phase === 'playing' && !paused && ((challenge && !challenge.answered) || (plan && commands > 0));
+  // while the rival thinks (also when paused) the player can already queue their next command
+  const canPremove = phase === 'playing' && !fast && game.isLive && !plan && !challenge && commands > 0 && premoveSec > 0;
 
   return (
     <>
@@ -424,9 +429,11 @@ export function DuelScreen({ onTrain }: { onTrain: () => void }) {
 
       <main className="board-col">
         <Board
+          key={matchNo}
           fen={game.fen}
           orientation={plates.you}
           movable={playerCanMove && match ? [match.you] : []}
+          premovable={canPremove && match ? match.you : null}
           legalTargets={game.legalTargets}
           onMove={onPlayerMove}
           lastMove={game.lastMove}

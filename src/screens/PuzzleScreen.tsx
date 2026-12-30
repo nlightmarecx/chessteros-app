@@ -261,9 +261,11 @@ function PuzzleGame({ onJump }: { onJump: (level: number) => void }) {
 
       <main className="board-col">
         <Board
+          key={loads}
           fen={game.fen}
           orientation={solver}
           movable={game.isLive && status === 'solving' ? [solver] : []}
+          premovable={game.isLive && (status === 'intro' || status === 'solving') ? solver : null}
           legalTargets={game.legalTargets}
           onMove={handleMove}
           lastMove={game.lastMove}
